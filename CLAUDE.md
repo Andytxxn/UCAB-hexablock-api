@@ -11,6 +11,18 @@ The client lives in the sibling repository `UCAB-hexablock-game`.
 - Domain and use cases stay framework-free: no NestJS or Drizzle imports there.
 - Commands: install `npm ci` · lint `TBD` · test `TBD` · run `TBD`
 
+## Specification
+
+- `docs/SPEC.md` holds every requirement of this repository, taken from the project statement, each with
+  an id (`API-03`, `TST-07`). It says **what** must be built; this file says how the team works.
+- Before planning, implementing or reviewing a task, read the sections of the spec the task touches and cite
+  the requirement ids in the plan and in the pull request. Do not rely on memory of the statement.
+- If a task, a design or existing code contradicts the spec, stop and say so. Section 14, "Left to the
+  team", lists what the statement leaves open: ask, do not decide.
+- Sections: 1 Product · 2 The four variants, seen from the backend · 3 Functional requirements ·
+  4 Clean Architecture · 5 SOLID · 6 Design patterns · 7 AOP · 8 Testing · 9 Diagrams · 10 README · 11 Git ·
+  12 AI usage · 13 Deliverables and team · 14 Left to the team · 15 References
+
 ## Engineering rules
 
 - **Clean Architecture**, four layers, dependencies point inward only. Domain and use cases import nothing
