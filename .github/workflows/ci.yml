@@ -33,5 +33,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: End-to-end test
+        run: npm run test:e2e
+
       - name: Build
         run: npm run build
