@@ -1,0 +1,52 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { connectDatabase } from '../../src/infrastructure/persistence/database';
+import { users } from '../../src/infrastructure/persistence/schema';
+
+// Opening an on-disk PGlite twice takes a few seconds, more when the whole suite runs in parallel.
+jest.setTimeout(30_000);
+
+describe('connectDatabase', () => {
+  let dataDir: string;
+
+  beforeEach(async () => {
+    dataDir = await mkdtemp(join(tmpdir(), 'hexablock-pglite-'));
+  });
+
+  afterEach(async () => {
+    await rm(dataDir, { recursive: true, force: true });
+  });
+
+  it('should_keep_saved_users_when_reconnecting_to_the_same_pglite_folder', async () => {
+    // Arrange
+    const first = await connectDatabase({ kind: 'pglite', dataDir });
+    await first.db.insert(users).values({
+      id: '00000000-0000-4000-8000-000000000001',
+      username: 'hexa',
+      email: 'hexa@example.com',
+      passwordHash: '$argon2id$fake',
+    });
+    await first.close();
+
+    // Act
+    const second = await connectDatabase({ kind: 'pglite', dataDir });
+    const rows = await second.db.select().from(users);
+    await second.close();
+
+    // Assert
+    expect(rows.map((r) => r.username)).toEqual(['hexa']);
+  });
+
+  it('should_start_with_an_empty_migrated_schema_when_pglite_has_no_folder', async () => {
+    // Arrange
+    const connection = await connectDatabase({ kind: 'pglite' });
+
+    // Act
+    const rows = await connection.db.select().from(users);
+    await connection.close();
+
+    // Assert
+    expect(rows).toEqual([]);
+  });
+});
