@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication module (plan reviewed by the team, TDD) |
 
 ## Usage Log
 
@@ -50,6 +50,22 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - Matias Leon: _Pending — to be completed by the author after reviewing the generated files._
   - Andrea Torres: after reviewing the first CI workflow, asked to add the end-to-end suite (`npm run test:e2e`) and to make `ci` a required check next to `conventions` in `scripts/setup-github.sh`.
 
+### Entry 002 — Authentication module
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/auth`
+- **Task:** Implement user registration and login with JWT (API-01) on Clean Architecture, with Drizzle over PGlite / PostgreSQL, consistent error responses (API-07) and Swagger (API-06), test first.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-11-28: plan an auth module (users table, `User` entity, `RegisterUser` and `Login` use cases with ports, argon2, 7-day JWT, `POST /auth/register` and `/auth/login` returning `{ userId, username, token }`, 409/401/400) and wait for approval before coding.
+  - 2026-11-28: approve the plan with the team's answers to the open questions and ask for the fakes in `tests/fakes/` and the e2e tests in `tests/e2e/`.
+  - 2026-11-28: carry on with the remaining commits without stopping unless something fails or needs a decision.
+- **Result obtained:**
+  - A plan listing the files per layer and the spec ids covered, plus four open questions (error format, validation rules, Swagger, validation library).
+  - Domain (`Email`, `Username`, `Password`, `User`, domain errors), use cases and ports, argon2 / JWT / Drizzle adapters, the `users` migration, the database connection chosen by environment, the controller, the error filter, Swagger at `/docs` and the README sections; 74 unit and integration tests and 27 e2e tests.
+  - Eleven small commits, from `feat(auth): add user entity and value objects` to `docs(readme): document auth setup and environment variables`.
+- **Team modifications:**
+  - Andrea Torres: reviewed the plan before any code and chose the custom error format `{ error: { code, message } }` with error codes, Swagger in this branch, class-validator, and a single `tests/` folder (fakes in `tests/fakes`, e2e moved to `tests/e2e`). Accepted the minor decisions after review. The AI skipped TDD in the schema commit and reported it; it then verified that the test fails without the index.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -57,4 +73,5 @@ _To be completed before the final release._
 - **Approximate percentage of code written with AI assistance:**
 - **Cases where the AI produced incorrect or suboptimal results, and how they were detected and fixed:**
   - 2026-11-21: the first version of the `commit-msg` hook let an invalid commit through on Windows when the output of git was piped (`git commit ... | head`). The verification run exposed it; fixed in `fix(git): keep hooks failing when their output pipe is closed`.
+  - 2026-11-28: in the users schema commit the AI wrote the table before its test, against the TDD rule. It reported the deviation itself; the test was then shown to fail by removing the `lower(username)` index from the migration and to pass once restored.
 - **Team reflection on the impact of AI on productivity and code quality:**
