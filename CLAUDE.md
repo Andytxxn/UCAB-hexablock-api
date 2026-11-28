@@ -9,7 +9,7 @@ The client lives in the sibling repository `UCAB-hexablock-game`.
 - **Stack (decided 2026-11-22):** TypeScript (strict), NestJS, PostgreSQL, Drizzle ORM, JWT + argon2,
   Swagger, Jest + supertest + PGlite, Docker Compose. Node.js 24.20, npm only.
 - Domain and use cases stay framework-free: no NestJS or Drizzle imports there.
-- Commands: install `npm ci` · lint `TBD` · test `TBD` · run `TBD`
+- Commands: install `npm ci` · lint `npm run lint` · test `npm test` · run `npm run start:dev`
 
 ## Specification
 
