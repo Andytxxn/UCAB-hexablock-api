@@ -1,17 +1,17 @@
 import { InvalidUserDataError } from './errors';
 
-const MIN_LENGTH = 8;
-const MAX_LENGTH = 128;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
 
 /** A plain-text password that satisfies the password rules. Never persisted: only its hash is. */
 export class Password {
   private constructor(readonly value: string) {}
 
   static create(raw: string): Password {
-    if (raw.length < MIN_LENGTH || raw.length > MAX_LENGTH) {
+    if (raw.length < PASSWORD_MIN_LENGTH || raw.length > PASSWORD_MAX_LENGTH) {
       throw new InvalidUserDataError(
         'password',
-        `must be ${MIN_LENGTH} to ${MAX_LENGTH} characters long`,
+        `must be ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} characters long`,
       );
     }
     return new Password(raw);
