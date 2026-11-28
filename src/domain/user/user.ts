@@ -11,6 +11,10 @@ export interface NewUserData {
   createdAt: Date;
 }
 
+export interface StoredUserData extends NewUserData {
+  role: Role;
+}
+
 export class User {
   private constructor(
     readonly id: string,
@@ -29,6 +33,18 @@ export class User {
       data.email,
       data.passwordHash,
       'player',
+      data.createdAt,
+    );
+  }
+
+  /** Rebuilds a user that already exists, e.g. when a repository loads it. */
+  static restore(data: StoredUserData): User {
+    return new User(
+      data.id,
+      data.username,
+      data.email,
+      data.passwordHash,
+      data.role,
       data.createdAt,
     );
   }

@@ -25,4 +25,23 @@ describe('User', () => {
     expect(user.role).toBe('player');
     expect(user.createdAt).toEqual(createdAt);
   });
+
+  it('should_keep_stored_role_when_user_is_restored', () => {
+    // Arrange
+    const stored = {
+      id: 'user-2',
+      username: Username.create('boss'),
+      email: Email.create('boss@example.com'),
+      passwordHash: 'hashed:boss-pass',
+      role: 'admin' as const,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    };
+
+    // Act
+    const user = User.restore(stored);
+
+    // Assert
+    expect(user.role).toBe('admin');
+    expect(user.id).toBe('user-2');
+  });
 });
