@@ -22,3 +22,33 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 17:41:32 UTC-04:00 · `chore/ci-and-cleanup` · session `2530f7c9`
 
 > /open-pr
+
+## 2026-11-28 19:10:16 UTC-04:00 · `develop` · session `eb3daeb5`
+
+> /start-task feature auth
+
+## 2026-11-28 19:11:37 UTC-04:00 · `feature/auth` · session `eb3daeb5`
+
+> <pasted_content id="09f8">
+> Implementa el módulo de autenticación de la API. Antes de escribir código, muéstrame un plan con los archivos que vas a crear en cada capa y los IDs del SPEC que cubre, y espera mi aprobación.
+>
+> Requisitos:
+> - Base de datos: Drizzle con PGlite. En desarrollo, PGlite guardado en una carpeta local ignorada por git; en tests, PGlite en memoria. Deja preparado que en producción se use PostgreSQL real con DATABASE_URL.
+> - Tabla users: id, username (único), email (único), password_hash, role ('player' o 'admin', por defecto 'player'), created_at. Migraciones con drizzle-kit.
+> - Dominio y casos de uso sin NestJS ni Drizzle: entidad User, casos de uso RegisterUser y Login, puertos para el repositorio de usuarios, el hasher de contraseñas y el servicio de tokens.
+> - Contraseñas con argon2. JWT que dura 7 días e incluye userId, username y role.
+> - Endpoints: POST /auth/register (username, email, password) y POST /auth/login (email, password). Los dos responden { userId, username, token }, que es lo que espera el juego (IAuthGateway en UCAB-hexablock-game). Si el email o el username ya existe, 409. Si las credenciales están mal, 401. Si faltan datos o son inválidos, 400.
+> - TDD: tests unitarios de los casos de uso con fakes, y tests e2e de los endpoints con supertest y PGlite en memoria.
+> - Commits pequeños.
+> </pasted_content id="09f8">
+
+## 2026-11-28 19:16:33 UTC-04:00 · `feature/auth` · session `eb3daeb5`
+
+> <pasted_content id="09f8">
+> Apruebo el plan con estas respuestas:
+> 1. Formato de error (c): { error: { code, message } }, con códigos como EMAIL_TAKEN, USERNAME_TAKEN, INVALID_CREDENTIALS y VALIDATION_ERROR.
+> 2. Las reglas de validación que propones están bien. El juego no valida nada, así que la API es la fuente de verdad.
+> 3. Sí, configura @nestjs/swagger en esta rama y documenta estos dos endpoints.
+> 4. class-validator con ValidationPipe.
+> Además: pon los fakes en tests/fakes/ y mueve los tests e2e de test/ a tests/e2e/ (actualiza jest-e2e.json y el script test:e2e), para tener una sola carpeta de tests. Empieza por el commit 1.
+> </pasted_content id="09f8">
