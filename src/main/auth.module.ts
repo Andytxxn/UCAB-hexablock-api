@@ -21,10 +21,11 @@ import {
   ID_GENERATOR,
   PASSWORD_HASHER,
   TOKEN_SERVICE,
+  TOKEN_VERIFIER,
   USER_REPOSITORY,
 } from './tokens';
 
-/** Composition root of authentication: binds each port to its adapter. */
+/** Composition root of authentication: binds each port to its adapter and shares the verifier. */
 @Module({
   controllers: [AuthController],
   providers: [
@@ -38,6 +39,8 @@ import {
       provide: TOKEN_SERVICE,
       useFactory: () => new JwtTokenService(requireEnv(process.env, 'JWT_SECRET')),
     },
+    // The same JwtTokenService instance verifies the tokens it issues.
+    { provide: TOKEN_VERIFIER, useExisting: TOKEN_SERVICE },
     { provide: ID_GENERATOR, useFactory: () => new UuidIdGenerator() },
     { provide: CLOCK, useFactory: () => new SystemClock() },
     {
@@ -58,5 +61,6 @@ import {
       inject: [USER_REPOSITORY, PASSWORD_HASHER, TOKEN_SERVICE],
     },
   ],
+  exports: [TOKEN_VERIFIER],
 })
 export class AuthModule {}

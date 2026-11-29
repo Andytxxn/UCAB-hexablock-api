@@ -10,12 +10,19 @@ jest.setTimeout(30_000);
 interface OpenApiOperation {
   responses: Record<string, unknown>;
   requestBody: { content: { 'application/json': { schema: { $ref: string } } } };
+  security?: Record<string, string[]>[];
+}
+
+interface OpenApiSchema {
+  required?: string[];
+  properties: Record<string, { items?: { $ref: string } } & Record<string, unknown>>;
 }
 
 interface OpenApiDocument {
-  paths: Record<string, { post: OpenApiOperation }>;
+  paths: Record<string, Record<'get' | 'post' | 'put', OpenApiOperation>>;
   components: {
-    schemas: Record<string, { required?: string[]; properties: Record<string, unknown> }>;
+    schemas: Record<string, OpenApiSchema>;
+    securitySchemes?: Record<string, unknown>;
   };
 }
 
@@ -71,6 +78,68 @@ describe('OpenAPI documentation (e2e)', () => {
     expect(schema.required?.sort()).toEqual(['email', 'password', 'username']);
     expect(schema.properties.username).toMatchObject({ minLength: 3, maxLength: 20 });
     expect(schema.properties.password).toMatchObject({ minLength: 8, maxLength: 128 });
+  });
+
+  const PROGRESS = '/games/{gameId}/progress';
+  const schemaOf = (document: OpenApiDocument, ref: string) =>
+    document.components.schemas[ref.split('/').pop()!];
+
+  it('should_declare_a_bearer_jwt_scheme_when_document_is_requested', async () => {
+    // Arrange
+    const expected = { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' };
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    expect(document.components.securitySchemes?.bearer).toMatchObject(expected);
+  });
+
+  it.each(['get', 'put'] as const)(
+    'should_require_the_bearer_scheme_when_progress_%s_is_documented',
+    async (method) => {
+      // Arrange
+      const operation = method;
+
+      // Act
+      const document = await openApi();
+
+      // Assert
+      expect(document.paths[PROGRESS][operation].security).toEqual([{ bearer: [] }]);
+    },
+  );
+
+  it.each([
+    ['get', ['200', '401', '404']],
+    ['put', ['200', '400', '401', '404']],
+  ] as const)(
+    'should_document_progress_%s_responses_when_document_is_requested',
+    async (method, codes) => {
+      // Arrange
+      const operation = method;
+
+      // Act
+      const document = await openApi();
+
+      // Assert
+      expect(Object.keys(document.paths[PROGRESS][operation].responses).sort()).toEqual(codes);
+    },
+  );
+
+  it('should_document_progress_body_and_level_record_rules_when_document_is_requested', async () => {
+    // Arrange
+    const operation = 'put';
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const body = document.paths[PROGRESS][operation].requestBody.content['application/json'];
+    const progress = schemaOf(document, body.schema.$ref);
+    const record = schemaOf(document, progress.properties.records.items!.$ref);
+    expect(progress.required?.sort()).toEqual(['highScore', 'records']);
+    expect(record.required?.sort()).toEqual(['bestScore', 'completed', 'number', 'stars']);
+    expect(record.properties.stars).toMatchObject({ minimum: 0, maximum: 3 });
   });
 
   it('should_serve_swagger_ui_when_docs_page_is_requested', async () => {

@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication module (plan reviewed by the team, TDD) |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication and progress sync modules (plans reviewed by the team, TDD) |
 
 ## Usage Log
 
@@ -66,6 +66,20 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: reviewed the plan before any code and chose the custom error format `{ error: { code, message } }` with error codes, Swagger in this branch, class-validator, and a single `tests/` folder (fakes in `tests/fakes`, e2e moved to `tests/e2e`). Accepted the minor decisions after review. The AI skipped TDD in the schema commit and reported it; it then verified that the test fails without the index.
 
+### Entry 003 — Progress synchronisation
+
+- **Dates:** 2026-11-28 → 2026-11-28 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/progress`
+- **Task:** Implement progress sync per `gameId` (API-02, API-08): `GET` and `PUT /games/{gameId}/progress` behind JWT, the same merge rule as the game client, concurrency-safe storage, Swagger with bearer auth (API-06), test first.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-11-28: plan progress sync matching the client's `PlayerProgress` (contract, validation rules, registered games in configuration, max/OR merge, `GET`/`PUT` with the user id from the token, 401/400/404, one row per user and game plus a level records table, no lost concurrent syncs) and wait for approval.
+  - 2026-11-28: approve the plan with the team's decisions (authorization aspect with the game's names, `SELECT ... FOR UPDATE`, copied domain, 400 on a mismatched body `gameId`) and carry on with every commit unless something fails.
+- **Result obtained:**
+  - A plan with the files per layer, the spec ids covered and three open decisions (where the JWT is checked, how to avoid lost updates, copying the domain or sharing a package).
+  - Progress domain copied from the client, `IUseCase` and the authorization aspect, `ITokenVerifier`, configured game catalog, `player_progress` and `level_records` migration, transactional Drizzle repository, both use cases, controller, Swagger bearer scheme and README sections (progress decisions, AOP); 89 new unit and integration tests and 47 new e2e tests, in fourteen small commits.
+- **Team modifications:**
+  - Andrea Torres: reviewed the plan before any code and chose: authorization aspect over a NestJS guard, mirroring the game's `IUseCase` / `UseCaseDecorator` / `AuthorizationDecorator` names and structure; `SELECT ... FOR UPDATE` transaction keeping the merge rule only in the domain; copying the progress domain from the game citing its origin; `400` when the body `gameId` does not match the URL. Accepted the score and records limits after review.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -74,4 +88,5 @@ _To be completed before the final release._
 - **Cases where the AI produced incorrect or suboptimal results, and how they were detected and fixed:**
   - 2026-11-21: the first version of the `commit-msg` hook let an invalid commit through on Windows when the output of git was piped (`git commit ... | head`). The verification run exposed it; fixed in `fix(git): keep hooks failing when their output pipe is closed`.
   - 2026-11-28: in the users schema commit the AI wrote the table before its test, against the TDD rule. It reported the deviation itself; the test was then shown to fail by removing the `lower(username)` index from the migration and to pass once restored.
+  - 2026-11-28: the first progress repository read, merged and wrote outside a transaction; the concurrency test written first failed with a duplicate key, and the row lock fixed it. A lint warning (spreading class instances in a test) slipped into one commit and was fixed in the next.
 - **Team reflection on the impact of AI on productivity and code quality:**

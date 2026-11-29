@@ -1,9 +1,4 @@
-export abstract class DomainError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = new.target.name;
-  }
-}
+import { DomainError } from '../shared/domain-error';
 
 export class InvalidUserDataError extends DomainError {
   constructor(

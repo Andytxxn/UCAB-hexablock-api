@@ -7,8 +7,9 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { NotAuthenticatedError } from '../../../application/aspects/not-authenticated-error';
+import { GameNotFoundError, InvalidProgressError } from '../../../domain/progress/progress-errors';
 import {
-  DomainError,
   EmailAlreadyTakenError,
   InvalidCredentialsError,
   InvalidUserDataError,
@@ -26,13 +27,17 @@ interface HttpError {
   message: string;
 }
 
-type DomainErrorClass = abstract new (...args: never[]) => DomainError;
+type ErrorClass = abstract new (...args: never[]) => Error;
 
-const DOMAIN_ERRORS: ReadonlyArray<[DomainErrorClass, number, string]> = [
+// Business and authorization errors with a fixed status and code. Anything else is a 500.
+const KNOWN_ERRORS: ReadonlyArray<[ErrorClass, number, string]> = [
   [InvalidUserDataError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
   [EmailAlreadyTakenError, HttpStatus.CONFLICT, 'EMAIL_TAKEN'],
   [UsernameAlreadyTakenError, HttpStatus.CONFLICT, 'USERNAME_TAKEN'],
   [InvalidCredentialsError, HttpStatus.UNAUTHORIZED, 'INVALID_CREDENTIALS'],
+  [InvalidProgressError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
+  [GameNotFoundError, HttpStatus.NOT_FOUND, 'GAME_NOT_FOUND'],
+  [NotAuthenticatedError, HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED'],
 ];
 
 const INTERNAL_ERROR: HttpError = {
@@ -56,7 +61,7 @@ export class ErrorResponseFilter implements ExceptionFilter {
 }
 
 function toHttpError(exception: unknown): HttpError {
-  for (const [errorClass, status, code] of DOMAIN_ERRORS) {
+  for (const [errorClass, status, code] of KNOWN_ERRORS) {
     if (exception instanceof errorClass) return { status, code, message: exception.message };
   }
   if (exception instanceof HttpException) return fromHttpException(exception);

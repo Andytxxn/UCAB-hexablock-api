@@ -72,6 +72,46 @@ Interactive documentation (Swagger UI) is served at `/docs`, and the OpenAPI doc
 - The `token` is a JWT (HS256) that **expires after 7 days** and carries `userId`, `username` and
   `role`. There is no renewal yet: the client logs in again.
 
+### Progress
+
+Both endpoints need `Authorization: Bearer <token>`; in Swagger UI, paste the token in **Authorize**.
+The player is always the owner of the token: no user id is read from the path or the body.
+
+| Endpoint | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `GET /games/{gameId}/progress` | — | `200` progress | `401 UNAUTHORIZED`, `404 GAME_NOT_FOUND` |
+| `PUT /games/{gameId}/progress` | `{ gameId?, highScore, records }` | `200` merged progress | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `404 GAME_NOT_FOUND` |
+
+```json
+{
+  "gameId": "hexa-fit",
+  "highScore": 1500,
+  "records": [{ "number": 1, "stars": 3, "bestScore": 1200, "completed": true }]
+}
+```
+
+Team decisions (SPEC section 14):
+
+- **Game ids:** `hexa-lines`, `hexa-fit`, `hexa-sort` and `hexa-merge`, lowercase kebab-case, listed in
+  `src/main/games.ts`. A fifth variant is one more id there: no use case, endpoint or table changes. Any
+  other id answers `404 GAME_NOT_FOUND`.
+- **Progress entry:** the same shape as the client's `PlayerProgress`, one per player and game.
+  `highScore` is an integer `>= 0`; each record has a level `number >= 1`, `stars` from 0 to 3, a
+  `bestScore >= 0` and `completed`; at most one record per level. Endless variants send `records: []`.
+  Scores must fit in a 32-bit integer and a request carries at most 1000 records.
+- **Sync rule:** `PUT` merges, it never overwrites. The result keeps the highest `highScore` and, per
+  level, the highest `stars`, the highest `bestScore` and `completed` if either side completed it; a
+  level present on one side only is kept. The rule is `PlayerProgress.merge`, copied from the client so
+  both sides agree. It is commutative and idempotent and the empty progress is its identity, so
+  repeating a sync, or syncing in any order, gives the same result.
+- **`GET` with nothing stored** returns the empty progress (`highScore: 0`, `records: []`), not `404`.
+- **`gameId` in the body** is optional; when present it must equal the path, or the answer is `400`.
+- **Concurrent syncs** of the same player and game lose nothing: the repository locks the progress row
+  (`SELECT ... FOR UPDATE`) inside a transaction, so the second sync merges into what the first stored.
+
+Storage: `player_progress` holds one row per (`user_id`, `game_id`) and `level_records` one row per
+level of that progress, so a per-level leaderboard is a plain query on `level_records`.
+
 ### Error responses
 
 Every error has the same body:
@@ -82,3 +122,19 @@ Every error has the same body:
 
 `code` is stable and meant for the client to branch on; `message` is human-readable and may change.
 Unexpected failures answer `500` with code `INTERNAL_ERROR` and no internal details.
+
+## AOP
+
+Cross-cutting concerns are decorators over the use cases (Decorator pattern), with no AOP library.
+Every use case implements the generic `IUseCase<TIn, TOut>`
+([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)), and every aspect
+extends `UseCaseDecorator` ([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)),
+so an aspect wraps any use case, and so all four variants, without changes. The names match the game
+client's.
+
+| Aspect | Where | What it does |
+| --- | --- | --- |
+| Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
+
+The aspects are applied in the composition root ([`src/main/progress.module.ts`](src/main/progress.module.ts)),
+so the use cases contain no authentication code and the controllers only pass the raw token on.
