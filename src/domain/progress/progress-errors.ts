@@ -20,3 +20,9 @@ export class ProgressMismatchError extends DomainError {
     super(`Cannot merge progress of "${actual}" into progress of "${expected}"`);
   }
 }
+
+export class GameNotFoundError extends DomainError {
+  constructor(gameId: string) {
+    super(`Game "${gameId}" does not exist`);
+  }
+}
