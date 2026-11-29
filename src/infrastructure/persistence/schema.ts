@@ -5,6 +5,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -92,3 +93,27 @@ export const levelRecords = pgTable(
 
 export type PlayerProgressRow = typeof playerProgress.$inferSelect;
 export type LevelRecordRow = typeof levelRecords.$inferSelect;
+
+export const levelDifficulty = pgEnum('level_difficulty', ['easy', 'medium', 'hard']);
+
+// One generic table for the levels of every level-based game (API-05, API-08). The common part has
+// its own columns; the gameId-specific section is `data`, stored as JSONB and never queried.
+export const levelDefinitions = pgTable(
+  'level_definitions',
+  {
+    // Derived from game_id and number by the domain, e.g. "hexa-fit-3".
+    id: text('id').primaryKey(),
+    gameId: text('game_id').notNull(),
+    number: integer('number').notNull(),
+    difficulty: levelDifficulty('difficulty').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // One level per number in each game; also serves the list of a game sorted by number.
+    uniqueIndex('level_definitions_game_number_unique').on(table.gameId, table.number),
+    check('level_definitions_number_check', sql`${table.number} >= 1`),
+  ],
+);
+
+export type LevelDefinitionRow = typeof levelDefinitions.$inferSelect;
