@@ -1,3 +1,4 @@
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle as drizzlePostgres } from 'drizzle-orm/node-postgres';
@@ -27,6 +28,11 @@ export async function connectDatabase(settings: DatabaseSettings): Promise<Datab
     // PostgreSQL is migrated explicitly with `npm run db:migrate`, never on start-up.
     const pool = new Pool({ connectionString: settings.url });
     return { db: drizzlePostgres({ client: pool, schema }), close: () => pool.end() };
+  }
+
+  // PGlite creates only the last folder of dataDir, so a fresh checkout without .data/ would fail.
+  if (settings.dataDir) {
+    await mkdir(settings.dataDir, { recursive: true });
   }
 
   // PGlite is a local, single-user database: migrating on start-up keeps it current with no setup.
