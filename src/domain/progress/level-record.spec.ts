@@ -1,5 +1,13 @@
-import { LevelRecord } from './level-record';
+import { LevelRecord, LevelRecordProps } from './level-record';
 import { InvalidProgressError } from './progress-errors';
+
+/** Public values of a record, so results can be compared with toEqual. */
+const view = (r: LevelRecord): LevelRecordProps => ({
+  number: r.number,
+  stars: r.stars,
+  bestScore: r.bestScore,
+  completed: r.completed,
+});
 
 const valid = { number: 1, stars: 2, bestScore: 500, completed: false };
 
@@ -12,7 +20,7 @@ describe('LevelRecord', () => {
     const record = LevelRecord.create(props);
 
     // Assert
-    expect({ ...record }).toEqual(props);
+    expect(view(record)).toEqual(props);
   });
 
   it.each([
@@ -43,6 +51,6 @@ describe('LevelRecord', () => {
     const merged = local.merge(remote);
 
     // Assert
-    expect({ ...merged }).toEqual({ number: 4, stars: 3, bestScore: 900, completed: true });
+    expect(view(merged)).toEqual({ number: 4, stars: 3, bestScore: 900, completed: true });
   });
 });
