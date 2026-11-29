@@ -13,7 +13,7 @@ export class GetProgressUseCase implements IGetProgressUseCase {
   ) {}
 
   async execute({ actor, input }: ActorRequest<GetProgressInput>): Promise<PlayerProgress> {
-    const gameId = await registeredGame(this.games, input.gameId);
+    const { id: gameId } = await registeredGame(this.games, input.gameId);
     return this.progress.load(actor.userId, gameId);
   }
 }

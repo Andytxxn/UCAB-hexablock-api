@@ -93,8 +93,8 @@ The player is always the owner of the token: no user id is read from the path or
 Team decisions (SPEC section 14):
 
 - **Game ids:** `hexa-lines`, `hexa-fit`, `hexa-sort` and `hexa-merge`, lowercase kebab-case, listed in
-  `src/main/games.ts`. A fifth variant is one more id there: no use case, endpoint or table changes. Any
-  other id answers `404 GAME_NOT_FOUND`.
+  `src/main/games.ts` with `hasLevels` (true for Hexa Fit and Hexa Sort). A fifth variant is one more
+  entry there: no use case, endpoint or table changes. Any other id answers `404 GAME_NOT_FOUND`.
 - **Progress entry:** the same shape as the client's `PlayerProgress`, one per player and game.
   `highScore` is an integer `>= 0`; each record has a level `number >= 1`, `stars` from 0 to 3, a
   `bestScore >= 0` and `completed`; at most one record per level. Endless variants send `records: []`.
@@ -111,6 +111,47 @@ Team decisions (SPEC section 14):
 
 Storage: `player_progress` holds one row per (`user_id`, `game_id`) and `level_records` one row per
 level of that progress, so a per-level leaderboard is a plain query on `level_records`.
+
+### Leaderboard
+
+Needs `Authorization: Bearer <token>`, like progress. The response is the contract of the client's
+`ILeaderboardGateway`: a list of `{ rank, username, score }`, highest score first.
+
+| Endpoint | Success | Errors |
+| --- | --- | --- |
+| `GET /games/{gameId}/leaderboard?level={n}&limit={m}` | `200` entries | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `404 GAME_NOT_FOUND` |
+
+```json
+[
+  { "rank": 1, "username": "bob", "score": 900 },
+  { "rank": 2, "username": "ana", "score": 500 },
+  { "rank": 2, "username": "Eve", "score": 500 },
+  { "rank": 4, "username": "joe", "score": 100 }
+]
+```
+
+Team decisions (SPEC section 14):
+
+- **Which score is ranked** depends on `hasLevels` in `src/main/games.ts`, never on the game id:
+  endless games (Hexa Lines, Hexa Merge) rank `highScore`, and `level` is a `400`. Level-based games
+  (Hexa Fit, Hexa Sort) rank the `bestScore` of `level` or, without it, the sum of the player's
+  `bestScore` over all levels.
+- **Ties:** standard competition ranking (1, 2, 2, 4): tied players share a rank and the next ranks
+  are skipped. Tied players are listed by username ignoring case. The rule is `rankScores`
+  ([`src/domain/leaderboard/ranking.ts`](src/domain/leaderboard/ranking.ts)); the query orders the
+  same way, with the `C` collation so the order does not depend on the database locale. The last
+  update time is not a tie-breaker: it changes on every sync, even when the score does not.
+- **Size:** `limit` is 10 by default and from 1 to 100; anything else is a `400`. There is no
+  pagination. `level` must be an integer `>= 1`; a level nobody has a score on gives `[]`.
+- **Who is listed:** players with a score above 0 in that ranking. Players without progress in the
+  game, or with a score of 0, are left out.
+- **Freshness:** results are cached for 30 seconds (see [AOP](#aop)), so a new score may take up to
+  30 seconds to show.
+- **Storage:** there is no leaderboard table. Each ranking is a query over `player_progress` and
+  `level_records`
+  ([`src/infrastructure/persistence/drizzle-leaderboard.query.ts`](src/infrastructure/persistence/drizzle-leaderboard.query.ts)),
+  served by the indexes `player_progress (game_id, high_score desc)` and
+  `level_records (game_id, level_number, best_score desc)`. The game total is summed at query time.
 
 ### Error responses
 
@@ -135,6 +176,12 @@ client's.
 | Aspect | Where | What it does |
 | --- | --- | --- |
 | Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
+| Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
 
-The aspects are applied in the composition root ([`src/main/progress.module.ts`](src/main/progress.module.ts)),
-so the use cases contain no authentication code and the controllers only pass the raw token on.
+The aspects are applied in the composition roots
+([`src/main/progress.module.ts`](src/main/progress.module.ts),
+[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts)), so the use cases contain no
+authentication or caching code and the controllers only pass the raw token on. The leaderboard is
+`Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
+never reaches the cache. The cache key is the game, level and limit, without the caller, because every
+player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.

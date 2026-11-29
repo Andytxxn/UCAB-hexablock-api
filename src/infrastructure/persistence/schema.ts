@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   foreignKey,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -51,6 +52,8 @@ export const playerProgress = pgTable(
   (table) => [
     primaryKey({ name: 'player_progress_pk', columns: [table.userId, table.gameId] }),
     check('player_progress_high_score_check', sql`${table.highScore} >= 0`),
+    // Leaderboard of an endless game: one game, best high scores first.
+    index('player_progress_game_high_score_idx').on(table.gameId, table.highScore.desc()),
   ],
 );
 
@@ -78,6 +81,12 @@ export const levelRecords = pgTable(
     check('level_records_level_number_check', sql`${table.levelNumber} >= 1`),
     check('level_records_stars_check', sql`${table.stars} between 0 and 3`),
     check('level_records_best_score_check', sql`${table.bestScore} >= 0`),
+    // Leaderboard of one level, best scores first; its game_id prefix also narrows the game total.
+    index('level_records_game_level_best_score_idx').on(
+      table.gameId,
+      table.levelNumber,
+      table.bestScore.desc(),
+    ),
   ],
 );
 

@@ -1,0 +1,2 @@
+CREATE INDEX "level_records_game_level_best_score_idx" ON "level_records" USING btree ("game_id","level_number","best_score" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "player_progress_game_high_score_idx" ON "player_progress" USING btree ("game_id","high_score" DESC NULLS LAST);

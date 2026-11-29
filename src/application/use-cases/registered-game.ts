@@ -1,14 +1,18 @@
-import { GameId, isGameId } from '../../domain/progress/game-id';
+import { isGameId } from '../../domain/progress/game-id';
 import { GameNotFoundError } from '../../domain/progress/progress-errors';
-import { IGameCatalog } from '../ports/out/game-catalog.port';
+import { IGameCatalog, RegisteredGame } from '../ports/out/game-catalog.port';
 
 /**
- * Turns a requested game id into a GameId of a registered game. A malformed id cannot name a
+ * Turns a requested game id into the registered game it names. A malformed id cannot name a
  * registered game, so it is reported the same way as an unknown one.
  */
-export async function registeredGame(catalog: IGameCatalog, requested: string): Promise<GameId> {
-  if (!isGameId(requested) || !(await catalog.exists(requested))) {
+export async function registeredGame(
+  catalog: IGameCatalog,
+  requested: string,
+): Promise<RegisteredGame> {
+  const game = isGameId(requested) ? await catalog.find(requested) : null;
+  if (game === null) {
     throw new GameNotFoundError(requested);
   }
-  return requested;
+  return game;
 }

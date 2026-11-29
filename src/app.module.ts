@@ -4,11 +4,12 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './main/auth.module';
 import { DatabaseModule } from './main/database.module';
+import { LeaderboardModule } from './main/leaderboard.module';
 import { ProgressModule } from './main/progress.module';
 import { ErrorResponseFilter } from './presentation/http/errors/error-response.filter';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, ProgressModule],
+  imports: [DatabaseModule, AuthModule, ProgressModule, LeaderboardModule],
   controllers: [AppController],
   providers: [
     AppService,

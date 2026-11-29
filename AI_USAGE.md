@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-api — HexaBlock Suite backend (REST API)
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication and progress sync modules (plans reviewed by the team, TDD) |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync and leaderboard modules (plans reviewed by the team, TDD) |
 
 ## Usage Log
 
@@ -80,6 +80,20 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: reviewed the plan before any code and chose: authorization aspect over a NestJS guard, mirroring the game's `IUseCase` / `UseCaseDecorator` / `AuthorizationDecorator` names and structure; `SELECT ... FOR UPDATE` transaction keeping the merge rule only in the domain; copying the progress domain from the game citing its origin; `400` when the body `gameId` does not match the URL. Accepted the score and records limits after review.
 
+### Entry 004 — Leaderboard
+
+- **Dates:** 2026-11-29 → 2026-11-29 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/leaderboard`
+- **Task:** Implement the leaderboard per `gameId` and per level (API-03, API-08) behind JWT, matching the client's `ILeaderboardGateway`, with a second aspect (result cache), indexes for the ranking queries and Swagger (API-06), test first.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-11-29: plan `GET /games/{gameId}/leaderboard?level&limit` returning `{ rank, username, score }` (high score for endless games, per-level best score or sum of best scores for level-based ones, level support in the games configuration, no zero scores, limit 10 / max 100, a tie proposal, a generic 30 s caching decorator, indexes) and wait for approval.
+  - 2026-11-29: approve every recommendation, leave Pact out and carry on with every commit unless something fails or needs a decision.
+- **Result obtained:**
+  - A plan with the files per layer, the spec ids covered and six decisions with a recommendation each (tie numbering, tie order, out-of-range limit, level total, cache invalidation, unknown level).
+  - `hasLevels` in the games configuration, `rankScores` in the domain, `GetLeaderboardUseCase` with the `ILeaderboardQuery` port, the generic `CachingDecorator`, the indexes migration, the Drizzle query, the controller with Swagger and the README sections; 37 new unit and integration tests and 29 new e2e tests, in nine small commits.
+- **Team modifications:**
+  - Andrea Torres: reviewed the plan before any code and accepted its recommendations after review: competition ranking (1, 2, 2, 4), case-insensitive username tie-break instead of `updated_at`, `400` for a limit outside 1-100, level total computed in the query, 30 s TTL only, `[]` for an unknown level. Asked for the caching aspect on `GetLeaderboard` and for level support in the game configuration. Left Pact out of this task.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -89,4 +103,5 @@ _To be completed before the final release._
   - 2026-11-21: the first version of the `commit-msg` hook let an invalid commit through on Windows when the output of git was piped (`git commit ... | head`). The verification run exposed it; fixed in `fix(git): keep hooks failing when their output pipe is closed`.
   - 2026-11-28: in the users schema commit the AI wrote the table before its test, against the TDD rule. It reported the deviation itself; the test was then shown to fail by removing the `lower(username)` index from the migration and to pass once restored.
   - 2026-11-28: the first progress repository read, merged and wrote outside a transaction; the concurrency test written first failed with a duplicate key, and the row lock fixed it. A lint warning (spreading class instances in a test) slipped into one commit and was fixed in the next.
+  - 2026-11-29: the first draft of `rankScores` copied the rank of the previous entry from the unranked list, so a third tied player would have got an invalid rank. The AI found it reviewing its own code before running the tests, rewrote the function and changed the tie test to three tied players so the case is covered.
 - **Team reflection on the impact of AI on productivity and code quality:**

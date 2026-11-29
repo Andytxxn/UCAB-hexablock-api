@@ -15,6 +15,13 @@
       "when": 1795920711787,
       "tag": "0001_create_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795986952344,
+      "tag": "0002_leaderboard_indexes",
+      "breakpoints": true
     }
   ]
 }
