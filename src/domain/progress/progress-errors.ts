@@ -14,3 +14,9 @@ export class InvalidProgressError extends DomainError {
     super(message);
   }
 }
+
+export class ProgressMismatchError extends DomainError {
+  constructor(expected: string, actual: string) {
+    super(`Cannot merge progress of "${actual}" into progress of "${expected}"`);
+  }
+}
