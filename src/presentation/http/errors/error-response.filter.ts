@@ -7,8 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { DomainError } from '../../../domain/shared/domain-error';
 import {
-  DomainError,
   EmailAlreadyTakenError,
   InvalidCredentialsError,
   InvalidUserDataError,

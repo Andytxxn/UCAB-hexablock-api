@@ -72,3 +72,38 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 20:07:45 UTC-04:00 · `fix/pglite-data-dir` · session `0afe4958`
 
 > /open-pr
+
+## 2026-11-28 22:41:19 UTC-04:00 · `develop` · session `b2dba548`
+
+> /start-task feature progress
+
+## 2026-11-28 22:42:16 UTC-04:00 · `feature/progress` · session `b2dba548`
+
+> <pasted_content id="3f5a">
+> Implementa la sincronización de progreso de la API. Antes de escribir código, muéstrame un plan con los archivos por capa y los IDs del SPEC que cubre, y espera mi aprobación.
+>
+> Contrato (tiene que coincidir con PlayerProgress del juego, en UCAB-hexablock-game/src/domain/progress):
+> - Progreso: { gameId, highScore, records: [{ number, stars, bestScore, completed }] }
+> - Reglas: highScore entero >= 0; number entero >= 1; stars entero de 0 a 3; bestScore entero >= 0; sin niveles repetidos.
+> - gameId en kebab-case. La API acepta solo los juegos registrados (hexa-lines, hexa-fit, hexa-sort, hexa-merge) en una lista de configuración del composition root, para que una quinta variante sea solo configuración. Un gameId desconocido responde 404 GAME_NOT_FOUND.
+> - Regla de merge, idéntica a la del juego: highScore = máximo; por nivel, stars = máximo, bestScore = máximo y completed = OR; un nivel que existe solo de un lado se conserva. Tiene que ser conmutativa e idempotente, y el progreso vacío es su identidad. Pruébalo con tests.
+>
+> Endpoints, ambos con JWT (Authorization: Bearer). El userId sale siempre del token, nunca del body ni de la URL:
+> - GET /games/{gameId}/progress: devuelve el progreso guardado, o el vacío (highScore 0, records []) si no hay nada.
+> - PUT /games/{gameId}/progress: recibe el progreso del dispositivo, lo mezcla con el guardado, guarda el resultado y lo devuelve.
+> - Sin token, o con un token inválido o vencido: 401 UNAUTHORIZED. Body inválido: 400 VALIDATION_ERROR.
+>
+> Base de datos: una fila de progreso por (user_id, game_id) y los récords por nivel en una tabla aparte, para que después el leaderboard por nivel sea una consulta simple. Dos sincronizaciones al mismo tiempo no deben perder datos.
+>
+> TDD, tests e2e con supertest y PGlite en memoria, documentación en Swagger (con el botón Authorize para el token) y commits pequeños.
+> </pasted_content id="3f5a">
+
+## 2026-11-28 22:46:38 UTC-04:00 · `feature/progress` · session `b2dba548`
+
+> <pasted_content id="3f5a">
+> Apruebo el plan con estas decisiones:
+> 1. A: aspecto de autorización. Usa los mismos nombres y la misma estructura que el juego (UCAB-hexablock-game, origin/develop): src/application/ports/in/use-case.ts con IUseCase<TIn, TOut> y execute(input); en src/application/aspects/, una clase abstracta UseCaseDecorator y AuthorizationDecorator. Así los dos repos quedan coherentes.
+> 2. A: transacción con SELECT ... FOR UPDATE, con la regla de merge solo en el dominio.
+> 3. Sí, copia el dominio del progreso citando el origen.
+> El 400 cuando el gameId del body no coincide con el de la URL me parece bien. Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="3f5a">
