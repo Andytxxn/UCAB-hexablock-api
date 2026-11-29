@@ -5,13 +5,12 @@ import { IProgressRepository } from '../application/ports/out/progress-repositor
 import { ITokenVerifier } from '../application/ports/out/token-verifier.port';
 import { GetProgressUseCase } from '../application/use-cases/get-progress.use-case';
 import { SyncProgressUseCase } from '../application/use-cases/sync-progress.use-case';
-import { ConfiguredGameCatalog } from '../infrastructure/games/configured-game-catalog';
 import { DatabaseConnection } from '../infrastructure/persistence/database';
 import { DrizzleProgressRepository } from '../infrastructure/persistence/drizzle-progress.repository';
 import { ProgressController } from '../presentation/http/progress/progress.controller';
 import { GET_PROGRESS, SYNC_PROGRESS } from '../presentation/http/progress/progress.tokens';
 import { AuthModule } from './auth.module';
-import { REGISTERED_GAMES } from './games';
+import { GamesModule } from './games.module';
 import { DATABASE_CONNECTION, GAME_CATALOG, PROGRESS_REPOSITORY, TOKEN_VERIFIER } from './tokens';
 
 /**
@@ -19,10 +18,9 @@ import { DATABASE_CONNECTION, GAME_CATALOG, PROGRESS_REPOSITORY, TOKEN_VERIFIER 
  * authorization aspect, so neither use case can run without a verified caller.
  */
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, GamesModule],
   controllers: [ProgressController],
   providers: [
-    { provide: GAME_CATALOG, useFactory: () => new ConfiguredGameCatalog(REGISTERED_GAMES) },
     {
       provide: PROGRESS_REPOSITORY,
       useFactory: (connection: DatabaseConnection) => new DrizzleProgressRepository(connection.db),

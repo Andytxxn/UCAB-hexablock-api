@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { NotAuthenticatedError } from '../../../application/aspects/not-authenticated-error';
+import { InvalidLeaderboardQueryError } from '../../../domain/leaderboard/leaderboard-errors';
 import { GameNotFoundError, InvalidProgressError } from '../../../domain/progress/progress-errors';
 import {
   EmailAlreadyTakenError,
@@ -36,6 +37,7 @@ const KNOWN_ERRORS: ReadonlyArray<[ErrorClass, number, string]> = [
   [UsernameAlreadyTakenError, HttpStatus.CONFLICT, 'USERNAME_TAKEN'],
   [InvalidCredentialsError, HttpStatus.UNAUTHORIZED, 'INVALID_CREDENTIALS'],
   [InvalidProgressError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
+  [InvalidLeaderboardQueryError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
   [GameNotFoundError, HttpStatus.NOT_FOUND, 'GAME_NOT_FOUND'],
   [NotAuthenticatedError, HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED'],
 ];

@@ -25,7 +25,10 @@ import {
   USER_REPOSITORY,
 } from './tokens';
 
-/** Composition root of authentication: binds each port to its adapter and shares the verifier. */
+/**
+ * Composition root of authentication: binds each port to its adapter and shares the verifier and
+ * the clock with the other modules.
+ */
 @Module({
   controllers: [AuthController],
   providers: [
@@ -61,6 +64,6 @@ import {
       inject: [USER_REPOSITORY, PASSWORD_HASHER, TOKEN_SERVICE],
     },
   ],
-  exports: [TOKEN_VERIFIER],
+  exports: [TOKEN_VERIFIER, CLOCK],
 })
 export class AuthModule {}
