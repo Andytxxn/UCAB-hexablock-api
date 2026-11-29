@@ -42,6 +42,10 @@ export class DrizzleUserRepository implements IUserRepository {
       throw translateUniqueViolation(error);
     }
   }
+
+  async updateRole(user: User): Promise<void> {
+    await this.db.update(users).set({ role: user.role }).where(eq(users.id, user.id));
+  }
 }
 
 function toDomain(row: UserRow): User {

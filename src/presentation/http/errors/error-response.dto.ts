@@ -6,8 +6,8 @@ class ErrorDetailDto {
     example: 'VALIDATION_ERROR',
     description:
       'Stable, machine-readable code: VALIDATION_ERROR, EMAIL_TAKEN, USERNAME_TAKEN, ' +
-      'INVALID_CREDENTIALS, UNAUTHORIZED, GAME_NOT_FOUND, INTERNAL_ERROR, or the HTTP status ' +
-      'name for other errors.',
+      'INVALID_CREDENTIALS, UNAUTHORIZED, FORBIDDEN, GAME_NOT_FOUND, LEVEL_NOT_FOUND, ' +
+      'INTERNAL_ERROR, or the HTTP status name for other errors.',
   })
   code: string;
 

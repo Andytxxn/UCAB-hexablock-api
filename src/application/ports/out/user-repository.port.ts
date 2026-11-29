@@ -14,4 +14,7 @@ export interface IUserRepository {
    * which can happen even after a successful lookup if two registrations race.
    */
   save(user: User): Promise<void>;
+
+  /** Stores the role of an existing user; nothing else of the user changes. */
+  updateRole(user: User): Promise<void>;
 }

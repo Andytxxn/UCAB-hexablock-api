@@ -213,6 +213,79 @@ describe('OpenAPI documentation (e2e)', () => {
     expect(entry.required?.sort()).toEqual(['rank', 'score', 'username']);
   });
 
+  const LEVELS = '/games/{gameId}/levels';
+  const LEVEL = '/games/{gameId}/levels/{number}';
+
+  it.each([
+    [LEVELS, 'get'],
+    [LEVEL, 'get'],
+  ] as const)('should_not_require_a_token_when_%s_%s_is_documented', async (path, method) => {
+    // Arrange
+    const operation = method;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    expect(document.paths[path][operation].security).toBeUndefined();
+  });
+
+  it('should_require_the_bearer_scheme_when_level_put_is_documented', async () => {
+    // Arrange
+    const path = LEVEL;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    expect(document.paths[path].put.security).toEqual([{ bearer: [] }]);
+  });
+
+  it.each([
+    [LEVELS, 'get', ['200', '404']],
+    [LEVEL, 'get', ['200', '400', '404']],
+    [LEVEL, 'put', ['200', '201', '400', '401', '403', '404']],
+  ] as const)(
+    'should_document_the_responses_of_%s_%s_when_document_is_requested',
+    async (path, method, codes) => {
+      // Arrange
+      const operation = method;
+
+      // Act
+      const document = await openApi();
+
+      // Assert
+      expect(Object.keys(document.paths[path][operation].responses).sort()).toEqual(codes);
+    },
+  );
+
+  it('should_document_the_level_body_with_difficulty_values_and_data_when_document_is_requested', async () => {
+    // Arrange
+    const path = LEVEL;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const body = document.paths[path].put.requestBody.content['application/json'];
+    const level = schemaOf(document, body.schema.$ref);
+    expect(level.required?.sort()).toEqual(['data', 'difficulty']);
+    expect(level.properties.difficulty).toMatchObject({ enum: ['easy', 'medium', 'hard'] });
+    expect(level.properties.data).toMatchObject({ type: 'object' });
+  });
+
+  it('should_document_the_level_number_as_an_integer_from_1_when_document_is_requested', async () => {
+    // Arrange
+    const path = LEVEL;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const number = document.paths[path].get.parameters?.find((p) => p.name === 'number');
+    expect(number).toMatchObject({ in: 'path', required: true, schema: { minimum: 1 } });
+  });
+
   it('should_serve_swagger_ui_when_docs_page_is_requested', async () => {
     // Arrange
     const server = app.getHttpServer();

@@ -24,6 +24,12 @@ export class InMemoryUserRepository implements IUserRepository {
     this.users.push(user);
   }
 
+  updateRole(user: User): Promise<void> {
+    const index = this.users.findIndex((u) => u.id === user.id);
+    if (index >= 0) this.users[index] = user;
+    return Promise.resolve();
+  }
+
   count(): number {
     return this.users.length;
   }

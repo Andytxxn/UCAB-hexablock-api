@@ -1,3 +1,4 @@
+import { ChangeUserRoleUseCase } from '../../src/application/use-cases/change-user-role.use-case';
 import { LoginUseCase } from '../../src/application/use-cases/login.use-case';
 import { RegisterUserUseCase } from '../../src/application/use-cases/register-user.use-case';
 import { Email } from '../../src/domain/user/email';
@@ -122,5 +123,19 @@ describe('DrizzleUserRepository', () => {
     // Assert
     expect(result.userId).toBe(ID_1);
     expect(result.username).toBe('Hexa');
+  });
+
+  it('should_persist_only_that_users_role_when_the_role_is_changed', async () => {
+    // Arrange
+    await repository.save(buildUser({ id: ID_1, username: 'ana', email: 'ana@example.com' }));
+    await repository.save(buildUser({ id: ID_2, username: 'bruno', email: 'bruno@example.com' }));
+    const changeRole = new ChangeUserRoleUseCase(repository);
+
+    // Act
+    await changeRole.execute({ email: 'ana@example.com', role: 'admin' });
+
+    // Assert
+    expect((await repository.findByEmail(Email.create('ana@example.com')))?.role).toBe('admin');
+    expect((await repository.findByEmail(Email.create('bruno@example.com')))?.role).toBe('player');
   });
 });

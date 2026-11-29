@@ -10,3 +10,4 @@ export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
 export const GAME_CATALOG = Symbol('GAME_CATALOG');
 export const PROGRESS_REPOSITORY = Symbol('PROGRESS_REPOSITORY');
 export const LEADERBOARD_QUERY = Symbol('LEADERBOARD_QUERY');
+export const LEVEL_REPOSITORY = Symbol('LEVEL_REPOSITORY');

@@ -1,7 +1,13 @@
 import { Email } from './email';
 import { Username } from './username';
 
-export type Role = 'player' | 'admin';
+export const ROLES = ['player', 'admin'] as const;
+
+export type Role = (typeof ROLES)[number];
+
+export function isRole(value: unknown): value is Role {
+  return ROLES.includes(value as Role);
+}
 
 export interface NewUserData {
   id: string;
@@ -47,5 +53,10 @@ export class User {
       data.role,
       data.createdAt,
     );
+  }
+
+  /** The same user with another role. Immutable: this user is left unchanged. */
+  withRole(role: Role): User {
+    return new User(this.id, this.username, this.email, this.passwordHash, role, this.createdAt);
   }
 }
