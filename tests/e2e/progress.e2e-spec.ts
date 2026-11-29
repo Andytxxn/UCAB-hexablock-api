@@ -71,7 +71,7 @@ describe('Progress endpoints (e2e)', () => {
       expect(response.body).toEqual(emptyProgress('hexa-lines'));
     });
 
-    it.each(REGISTERED_GAMES)(
+    it.each(REGISTERED_GAMES.map((game) => game.id))(
       'should_respond_200_with_saved_progress_when_%s_progress_was_synced',
       async (gameId) => {
         // Arrange

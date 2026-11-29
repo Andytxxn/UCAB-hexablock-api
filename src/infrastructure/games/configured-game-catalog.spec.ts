@@ -2,27 +2,43 @@ import { toGameId } from '../../domain/progress/game-id';
 import { InvalidGameIdError } from '../../domain/progress/progress-errors';
 import { ConfiguredGameCatalog } from './configured-game-catalog';
 
+const games = [
+  { id: 'hexa-lines', hasLevels: false },
+  { id: 'hexa-fit', hasLevels: true },
+];
+
 describe('ConfiguredGameCatalog', () => {
   it.each([
-    ['hexa-fit', true],
-    ['hexa-merge', false],
-  ])('should_tell_whether_game_is_registered_when_asked (%p)', async (gameId, expected) => {
+    ['hexa-fit', { id: 'hexa-fit', hasLevels: true }],
+    ['hexa-lines', { id: 'hexa-lines', hasLevels: false }],
+  ])('should_return_the_configured_game_when_%s_is_registered', async (gameId, expected) => {
     // Arrange
-    const catalog = new ConfiguredGameCatalog(['hexa-lines', 'hexa-fit']);
+    const catalog = new ConfiguredGameCatalog(games);
 
     // Act
-    const exists = await catalog.exists(toGameId(gameId));
+    const game = await catalog.find(toGameId(gameId));
 
     // Assert
-    expect(exists).toBe(expected);
+    expect(game).toEqual(expected);
+  });
+
+  it('should_return_null_when_game_is_not_registered', async () => {
+    // Arrange
+    const catalog = new ConfiguredGameCatalog(games);
+
+    // Act
+    const game = await catalog.find(toGameId('hexa-merge'));
+
+    // Assert
+    expect(game).toBeNull();
   });
 
   it('should_refuse_to_start_when_a_configured_id_is_not_kebab_case', () => {
     // Arrange
-    const ids = ['hexa-lines', 'Hexa Fit'];
+    const invalid = [...games, { id: 'Hexa Sort', hasLevels: true }];
 
     // Act
-    const create = () => new ConfiguredGameCatalog(ids);
+    const create = () => new ConfiguredGameCatalog(invalid);
 
     // Assert
     expect(create).toThrow(InvalidGameIdError);

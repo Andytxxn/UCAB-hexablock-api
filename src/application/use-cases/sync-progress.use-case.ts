@@ -24,7 +24,7 @@ export class SyncProgressUseCase implements ISyncProgressUseCase {
   ) {}
 
   async execute({ actor, input }: ActorRequest<SyncProgressInput>): Promise<PlayerProgress> {
-    const gameId = await registeredGame(this.games, input.gameId);
+    const { id: gameId } = await registeredGame(this.games, input.gameId);
     const incoming = toPlayerProgress(gameId, input.progress);
     return this.progress.update(actor.userId, gameId, (stored) => stored.merge(incoming));
   }

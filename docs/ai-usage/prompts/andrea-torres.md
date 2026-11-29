@@ -111,3 +111,28 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 23:11:09 UTC-04:00 · `feature/progress` · session `b2dba548`
 
 > /open-pr
+
+## 2026-11-29 16:58:31 UTC-04:00 · `develop` · session `f380d5f5`
+
+> /start-task feature leaderboard
+
+## 2026-11-29 16:59:02 UTC-04:00 · `feature/leaderboard` · session `f380d5f5`
+
+> <pasted_content id="68e8">
+> Implementa el leaderboard de la API. Antes de escribir código, muéstrame un plan con los archivos por capa y los IDs del SPEC que cubre, y espera mi aprobación.
+>
+> Contrato (tiene que coincidir con ILeaderboardGateway del juego): GET /games/{gameId}/leaderboard?level=N&limit=M devuelve una lista de { rank, username, score } ordenada de mayor a menor puntaje.
+> - Requiere JWT, reutilizando el aspecto de autorización (el enunciado pone "acceder al ranking global" como ejemplo de AOP).
+> - Juegos sin niveles (hexa-lines, hexa-merge): el puntaje es el highScore. Si mandan level, 400 VALIDATION_ERROR.
+> - Juegos con niveles (hexa-fit, hexa-sort): con level, el puntaje es el bestScore de ese nivel; sin level, es la suma de los bestScore de todos los niveles del jugador.
+> - Qué juegos tienen niveles va en la misma configuración de REGISTERED_GAMES, para que una quinta variante siga siendo solo configuración.
+> - No aparecen los jugadores con puntaje 0 o sin progreso en ese juego. limit por defecto 10, máximo 100.
+> - Propón cómo desempatar y cómo numerar los rank cuando hay empates.
+> - Agrega un segundo aspecto: CachingDecorator genérico sobre IUseCase, con un tiempo corto (por ejemplo 30 segundos), aplicado a GetLeaderboard. El enunciado pone como ejemplo de AOP "caché de resultados de GetLeaderboardUseCase".
+> - Agrega los índices necesarios para que las consultas sean rápidas.
+> TDD, tests e2e con supertest y PGlite en memoria, Swagger y commits pequeños.
+> </pasted_content id="68e8">
+
+## 2026-11-29 17:06:43 UTC-04:00 · `feature/leaderboard` · session `f380d5f5`
+
+> Apruebo el plan con todas tus recomendaciones: ranking de competición (1, 2, 2, 4), desempate por username sin distinguir mayúsculas, 400 si limit está fuera de 1-100, la suma calculada en la consulta, solo el TTL de 30 s y [] para un nivel que no existe. Pact queda fuera de esta tarea. Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.

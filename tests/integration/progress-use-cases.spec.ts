@@ -29,7 +29,7 @@ describe('Progress use cases over the real repositories', () => {
     await database.close();
   });
 
-  it.each(REGISTERED_GAMES)(
+  it.each(REGISTERED_GAMES.map((game) => game.id))(
     'should_load_the_merged_progress_when_%s_was_synced_twice',
     async (gameId) => {
       // Arrange
