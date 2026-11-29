@@ -1,8 +1,8 @@
 import { INestApplication } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { users } from '../../src/infrastructure/persistence/schema';
+import { ChangeUserRoleUseCase } from '../../src/application/use-cases/change-user-role.use-case';
+import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
 import { startTestApp } from '../support/test-app';
 import { createTestDatabase, TestDatabase } from '../support/test-database';
 
@@ -42,11 +42,15 @@ describe('Level endpoints (e2e)', () => {
     return (response.body as { token: string }).token;
   };
 
-  /** Registers a user, makes it an admin and logs in again: the role travels in the token. */
+  /**
+   * Registers a user, makes it an admin the way `npm run user:set-role` does and logs in again: the
+   * role travels in the token.
+   */
   const registerAdmin = async (username: string): Promise<string> => {
     await register(username);
     const email = `${username}@example.com`;
-    await database.db.update(users).set({ role: 'admin' }).where(eq(users.email, email));
+    const changeRole = new ChangeUserRoleUseCase(new DrizzleUserRepository(database.db));
+    await changeRole.execute({ email, role: 'admin' });
     const response = await http().post('/auth/login').send({ email, password: 'secret123' });
     return (response.body as { token: string }).token;
   };

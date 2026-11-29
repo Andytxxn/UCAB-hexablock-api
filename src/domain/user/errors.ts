@@ -2,7 +2,7 @@ import { DomainError } from '../shared/domain-error';
 
 export class InvalidUserDataError extends DomainError {
   constructor(
-    readonly field: 'username' | 'email' | 'password',
+    readonly field: 'username' | 'email' | 'password' | 'role',
     reason: string,
   ) {
     super(`${field} ${reason}`);
@@ -18,6 +18,12 @@ export class EmailAlreadyTakenError extends DomainError {
 export class UsernameAlreadyTakenError extends DomainError {
   constructor() {
     super('username is already taken');
+  }
+}
+
+export class UserNotFoundError extends DomainError {
+  constructor(email: string) {
+    super(`no user is registered with email ${email}`);
   }
 }
 

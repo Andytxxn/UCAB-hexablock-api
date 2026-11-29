@@ -44,4 +44,24 @@ describe('User', () => {
     expect(user.role).toBe('admin');
     expect(user.id).toBe('user-2');
   });
+
+  it('should_return_the_same_user_with_the_new_role_when_role_changes', () => {
+    // Arrange
+    const player = User.register({
+      id: 'user-3',
+      username: Username.create('ana'),
+      email: Email.create('ana@example.com'),
+      passwordHash: 'hashed:ana-pass',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    // Act
+    const admin = player.withRole('admin');
+
+    // Assert
+    expect(admin.role).toBe('admin');
+    expect(admin.id).toBe('user-3');
+    expect(admin.email.value).toBe('ana@example.com');
+    expect(player.role).toBe('player');
+  });
 });
