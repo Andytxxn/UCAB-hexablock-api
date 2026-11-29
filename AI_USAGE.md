@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync and leaderboard modules (plans reviewed by the team, TDD) |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD) |
 
 ## Usage Log
 
@@ -94,6 +94,22 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: reviewed the plan before any code and accepted its recommendations after review: competition ranking (1, 2, 2, 4), case-insensitive username tie-break instead of `updated_at`, `400` for a limit outside 1-100, level total computed in the query, 30 s TTL only, `[]` for an unknown level. Asked for the caching aspect on `GetLeaderboard` and for level support in the game configuration. Left Pact out of this task.
 
+### Entry 005 — Level definitions
+
+- **Dates:** 2026-11-29 → 2026-11-29 · **Authors:** Andrea Torres · **Branches / PRs:** `feature/levels`
+- **Task:** Implement the level definitions of the level-based games (API-04, API-05, API-08): one generic schema with a `gameId`-specific `data` section, public reads, create-or-replace restricted to admins through an aspect, a way to make a user admin and a development seed, with Swagger (API-06), test first.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-11-29: plan level definitions matching the game's `LevelDefinition` (`{ id, gameId, number, difficulty, data }`, `data` stored as JSONB and never interpreted, only games with `hasLevels`, public `GET` list and single level, admin-only `PUT` create-or-replace with 401/403, role rule outside the controller, a simple way to make someone admin, a development seed) and wait for approval.
+  - 2026-11-29: approve the plan with a server-derived id, 201/200 on `PUT` and a `user:set-role` script that promotes and demotes, and carry on with every commit unless something fails.
+  - 2026-11-29: before the pull request, fix the random timeout of the on-disk PGlite integration test in its own commit and run the full suite twice.
+- **Result obtained:**
+  - A plan with the files per layer, the spec ids covered and three decisions with a recommendation each (who assigns the id, `PUT` status codes, promote-only or promote and demote).
+  - `LevelDefinition` in the domain, `GetLevels`, `GetLevel` and `SaveLevel` use cases with the `ILevelRepository` port, the `RequireRoleDecorator` aspect, the `level_definitions` migration with an atomic upsert, the controller with Swagger, `ChangeUserRoleUseCase` with `npm run user:set-role`, `npm run db:seed` and the README sections; 70 new unit and integration tests and 30 new e2e tests, in nine small commits.
+  - Measured the flaky test (~5 s alone, ~19 s under the full parallel suite, once over its 30 s limit) and raised its limit to 120 s in `test(persistence): give the on-disk pglite test room under parallel load`.
+- **Team modifications:**
+  - Andrea Torres: Reviewed the plan before any code and chose: server-derived level id ${gameId}-${number} (agreed with the game team, which then dropped the id from the game domain), 201 on create and 200 on replace, and a set-role script that can promote and demote. Asked for the role rule outside the controller and for a development seed. Asked to fix the flaky database integration test before opening the PR.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -104,4 +120,6 @@ _To be completed before the final release._
   - 2026-11-28: in the users schema commit the AI wrote the table before its test, against the TDD rule. It reported the deviation itself; the test was then shown to fail by removing the `lower(username)` index from the migration and to pass once restored.
   - 2026-11-28: the first progress repository read, merged and wrote outside a transaction; the concurrency test written first failed with a duplicate key, and the row lock fixed it. A lint warning (spreading class instances in a test) slipped into one commit and was fixed in the next.
   - 2026-11-29: the first draft of `rankScores` copied the rank of the previous entry from the unranked list, so a third tied player would have got an invalid rank. The AI found it reviewing its own code before running the tests, rewrote the function and changed the tie test to three tied players so the case is covered.
+  - 2026-11-29: in the levels branch the AI wrote the Swagger decorators together with the controller, so the OpenAPI checks (`test(api): check the levels openapi documentation`) were written afterwards and never seen failing, against the TDD rule. It reported the deviation itself.
+  - 2026-11-29: the request to fix the flaky database test suggested a 30 s timeout, which that test already had. The AI checked the file before changing it, measured the test under the full suite and chose a limit with real headroom instead.
 - **Team reflection on the impact of AI on productivity and code quality:**
