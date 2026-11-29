@@ -38,6 +38,19 @@ describe('connectDatabase', () => {
     expect(rows.map((r) => r.username)).toEqual(['hexa']);
   });
 
+  it('should_create_the_pglite_folder_when_its_parent_folders_do_not_exist', async () => {
+    // Arrange
+    const nestedDataDir = join(dataDir, 'missing', 'pglite');
+
+    // Act
+    const connection = await connectDatabase({ kind: 'pglite', dataDir: nestedDataDir });
+    const rows = await connection.db.select().from(users);
+    await connection.close();
+
+    // Assert
+    expect(rows).toEqual([]);
+  });
+
   it('should_start_with_an_empty_migrated_schema_when_pglite_has_no_folder', async () => {
     // Arrange
     const connection = await connectDatabase({ kind: 'pglite' });

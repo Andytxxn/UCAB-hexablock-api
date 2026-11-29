@@ -60,3 +60,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 19:47:22 UTC-04:00 · `feature/auth` · session `eb3daeb5`
 
 > /open-pr
+
+## 2026-11-28 20:04:58 UTC-04:00 · `develop` · session `0afe4958`
+
+> /start-task fix pglite data dir
+
+## 2026-11-28 20:05:27 UTC-04:00 · `fix/pglite-data-dir` · session `0afe4958`
+
+> Al correr npm run start:dev en Windows sin la carpeta .data, la app falla con ENOENT mkdir 'C:\Users\Usuario\UCAB-hexablock-api\.data\pglite'. PGlite no crea las carpetas padre. En connectDatabase, crea la carpeta dataDir con mkdir recursivo antes de abrir PGlite. Primero escribe un test que reproduzca el error (dataDir dentro de una carpeta que no existe), luego el arreglo. Haz commit.
