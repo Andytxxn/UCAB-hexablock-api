@@ -7,8 +7,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { ForbiddenError } from '../../../application/aspects/forbidden-error';
 import { NotAuthenticatedError } from '../../../application/aspects/not-authenticated-error';
 import { InvalidLeaderboardQueryError } from '../../../domain/leaderboard/leaderboard-errors';
+import { InvalidLevelError, LevelNotFoundError } from '../../../domain/levels/level-errors';
 import { GameNotFoundError, InvalidProgressError } from '../../../domain/progress/progress-errors';
 import {
   EmailAlreadyTakenError,
@@ -38,8 +40,11 @@ const KNOWN_ERRORS: ReadonlyArray<[ErrorClass, number, string]> = [
   [InvalidCredentialsError, HttpStatus.UNAUTHORIZED, 'INVALID_CREDENTIALS'],
   [InvalidProgressError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
   [InvalidLeaderboardQueryError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
+  [InvalidLevelError, HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR'],
   [GameNotFoundError, HttpStatus.NOT_FOUND, 'GAME_NOT_FOUND'],
+  [LevelNotFoundError, HttpStatus.NOT_FOUND, 'LEVEL_NOT_FOUND'],
   [NotAuthenticatedError, HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED'],
+  [ForbiddenError, HttpStatus.FORBIDDEN, 'FORBIDDEN'],
 ];
 
 const INTERNAL_ERROR: HttpError = {
