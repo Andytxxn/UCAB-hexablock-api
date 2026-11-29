@@ -8,3 +8,9 @@ export class InvalidGameIdError extends DomainError {
     super(`Invalid game id: "${value}". Expected lowercase kebab-case, e.g. "hexa-lines".`);
   }
 }
+
+export class InvalidProgressError extends DomainError {
+  constructor(message: string) {
+    super(message);
+  }
+}
