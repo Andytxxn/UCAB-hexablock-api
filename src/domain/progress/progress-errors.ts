@@ -1,0 +1,10 @@
+import { DomainError } from '../shared/domain-error';
+
+// Same errors as the game client (UCAB-hexablock-game, src/domain/progress/progress-errors.ts), on top
+// of this repository's DomainError so the HTTP layer can map them.
+
+export class InvalidGameIdError extends DomainError {
+  constructor(value: string) {
+    super(`Invalid game id: "${value}". Expected lowercase kebab-case, e.g. "hexa-lines".`);
+  }
+}
