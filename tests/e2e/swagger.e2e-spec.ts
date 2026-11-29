@@ -7,8 +7,19 @@ import { createTestDatabase, TestDatabase } from '../support/test-database';
 
 jest.setTimeout(30_000);
 
+interface OpenApiParameter {
+  name: string;
+  in: string;
+  required: boolean;
+  schema: Record<string, unknown>;
+}
+
 interface OpenApiOperation {
-  responses: Record<string, unknown>;
+  responses: Record<
+    string,
+    { content?: { 'application/json': { schema: { items?: { $ref: string } } } } }
+  >;
+  parameters?: OpenApiParameter[];
   requestBody: { content: { 'application/json': { schema: { $ref: string } } } };
   security?: Record<string, string[]>[];
 }
@@ -140,6 +151,66 @@ describe('OpenAPI documentation (e2e)', () => {
     expect(progress.required?.sort()).toEqual(['highScore', 'records']);
     expect(record.required?.sort()).toEqual(['bestScore', 'completed', 'number', 'stars']);
     expect(record.properties.stars).toMatchObject({ minimum: 0, maximum: 3 });
+  });
+
+  const LEADERBOARD = '/games/{gameId}/leaderboard';
+
+  it('should_require_the_bearer_scheme_when_leaderboard_is_documented', async () => {
+    // Arrange
+    const path = LEADERBOARD;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    expect(document.paths[path].get.security).toEqual([{ bearer: [] }]);
+  });
+
+  it('should_document_leaderboard_responses_when_document_is_requested', async () => {
+    // Arrange
+    const path = LEADERBOARD;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    expect(Object.keys(document.paths[path].get.responses).sort()).toEqual([
+      '200',
+      '400',
+      '401',
+      '404',
+    ]);
+  });
+
+  it('should_document_optional_level_and_limit_query_parameters_when_document_is_requested', async () => {
+    // Arrange
+    const path = LEADERBOARD;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const query = document.paths[path].get.parameters?.filter((p) => p.in === 'query') ?? [];
+    const byName = Object.fromEntries(query.map((p) => [p.name, p]));
+    expect(Object.keys(byName).sort()).toEqual(['level', 'limit']);
+    expect(byName.level).toMatchObject({ required: false, schema: { minimum: 1 } });
+    expect(byName.limit).toMatchObject({
+      required: false,
+      schema: { minimum: 1, maximum: 100, default: 10 },
+    });
+  });
+
+  it('should_document_the_leaderboard_as_a_list_of_ranked_entries_when_document_is_requested', async () => {
+    // Arrange
+    const path = LEADERBOARD;
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const ok = document.paths[path].get.responses['200'].content!['application/json'];
+    const entry = schemaOf(document, ok.schema.items!.$ref);
+    expect(entry.required?.sort()).toEqual(['rank', 'score', 'username']);
   });
 
   it('should_serve_swagger_ui_when_docs_page_is_requested', async () => {
