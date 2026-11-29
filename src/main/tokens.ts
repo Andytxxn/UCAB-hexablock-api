@@ -6,3 +6,6 @@ export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
 export const TOKEN_SERVICE = Symbol('TOKEN_SERVICE');
 export const ID_GENERATOR = Symbol('ID_GENERATOR');
 export const CLOCK = Symbol('CLOCK');
+export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
+export const GAME_CATALOG = Symbol('GAME_CATALOG');
+export const PROGRESS_REPOSITORY = Symbol('PROGRESS_REPOSITORY');
