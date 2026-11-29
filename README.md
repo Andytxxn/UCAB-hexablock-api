@@ -41,6 +41,25 @@ npm run db:migrate                       # apply migrations to DATABASE_URL (or 
 
 PostgreSQL is never migrated automatically: run `npm run db:migrate` as a deployment step.
 
+### Example levels and admins
+
+```sh
+npm run db:seed                                      # example levels for Hexa Fit and Hexa Sort
+npm run user:set-role -- ana@example.com admin       # promote a registered user to admin
+npm run user:set-role -- ana@example.com player      # demote it back to player
+```
+
+Both use the same database settings as the API (`DATABASE_URL`, or the PGlite folder) and read `.env`.
+
+- **`db:seed`** stores three levels of each level-based game
+  ([`src/main/seeds/levels.ts`](src/main/seeds/levels.ts)). Running it again replaces them with the
+  same values. It is for development only and refuses to run with `NODE_ENV=production`. The shape of
+  their `data` is only an example taken from the statement; the game's level Builder sets the real one.
+- **`user:set-role`** finds the user by email (case and surrounding spaces do not matter) and changes
+  its role. The role travels inside the JWT, so the user must **log in again** to get a token with
+  the new role; a token issued before keeps the old role until it expires. There is no HTTP endpoint
+  for this: changing roles needs access to the database.
+
 ## Running Tests
 
 ```sh
@@ -153,6 +172,48 @@ Team decisions (SPEC section 14):
   served by the indexes `player_progress (game_id, high_score desc)` and
   `level_records (game_id, level_number, best_score desc)`. The game total is summed at query time.
 
+### Levels
+
+The level definitions of the level-based games (Hexa Fit, Hexa Sort), so levels can be added without
+an app update. Reading is public; saving needs the token of an **admin** (see
+[Example levels and admins](#example-levels-and-admins)).
+
+| Endpoint | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `GET /games/{gameId}/levels` | — | `200` levels sorted by `number` | `404 GAME_NOT_FOUND` |
+| `GET /games/{gameId}/levels/{number}` | — | `200` level | `400 VALIDATION_ERROR`, `404 GAME_NOT_FOUND`, `404 LEVEL_NOT_FOUND` |
+| `PUT /games/{gameId}/levels/{number}` | `{ difficulty, data }` | `201` created / `200` replaced, with the level | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 GAME_NOT_FOUND` |
+
+```json
+{
+  "id": "hexa-sort-2",
+  "gameId": "hexa-sort",
+  "number": 2,
+  "difficulty": "medium",
+  "data": { "boardRadius": 2, "goals": 3 }
+}
+```
+
+Team decisions (SPEC section 14):
+
+- **Level schema (API-05):** one schema for every variant. The common part has the same fields as the
+  client's `LevelDefinition`: `id`, `gameId`, `number` (integer `>= 1`) and `difficulty` (`easy`,
+  `medium` or `hard`). `data` is the section specific to each `gameId`: any JSON object, stored as it
+  is in a `jsonb` column and returned unchanged. The API does not interpret it; the game's level
+  Builder does, so a variant can change its `data` without a change here.
+- **Id:** derived by the server as `{gameId}-{number}` (`hexa-fit-3`), never sent by the client. An
+  `id`, `gameId` or `number` in the body is ignored: the game and the number come from the path.
+- **`PUT` replaces the whole level** (difficulty and data) or creates it, in one atomic upsert. It
+  answers `201` when the level is new and `200` when it replaced one.
+- **Who may save levels (API-04):** users with the role `admin`. A request without a valid token is a
+  `401`, a `player` gets `403 FORBIDDEN`. The rule lives in the
+  [role authorization aspect](#aop), not in the controller.
+- **Games without levels:** an endless game (Hexa Lines, Hexa Merge) or an unknown id answers
+  `404 GAME_NOT_FOUND` on every level endpoint; which games have levels is `hasLevels` in
+  `src/main/games.ts`.
+- **Storage:** one generic table, `level_definitions`, unique on (`game_id`, `number`), which also
+  serves the list sorted by number. The request body is limited to 100 kB (the Express default).
+
 ### Error responses
 
 Every error has the same body:
@@ -176,12 +237,21 @@ client's.
 | Aspect | Where | What it does |
 | --- | --- | --- |
 | Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
+| Role authorization | [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts) | Runs the wrapped use case only when the actor has the required role; otherwise it throws `ForbiddenError` (`403`) and the use case does not run. It hands the wrapped use case only the input, not the actor, so that use case does not depend on who called it |
 | Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
 
 The aspects are applied in the composition roots
 ([`src/main/progress.module.ts`](src/main/progress.module.ts),
-[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts)), so the use cases contain no
-authentication or caching code and the controllers only pass the raw token on. The leaderboard is
+[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts),
+[`src/main/levels.module.ts`](src/main/levels.module.ts)), so the use cases contain no
+authentication, role or caching code and the controllers only pass the raw token on. The leaderboard is
 `Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
 never reaches the cache. The cache key is the game, level and limit, without the caller, because every
 player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.
+
+Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorization is outermost: it
+turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
+at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
+aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
+`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, the development seed runs it
+directly, without the aspects. The level reads are public and run unwrapped.
