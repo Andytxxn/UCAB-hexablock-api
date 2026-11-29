@@ -150,3 +150,32 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > <status>completed</status>
 > <summary>Background command "Run lint, unit/integration and e2e suites" completed (exit code 0)</summary>
 > </task-notification>
+
+## 2026-11-29 17:44:24 UTC-04:00 · `develop` · session `e7daab35`
+
+> /start-task feature levels
+
+## 2026-11-29 17:45:14 UTC-04:00 · `feature/levels` · session `e7daab35`
+
+> <pasted_content id="cf67">
+> Implementa las definiciones de niveles de la API. Antes de escribir código, muéstrame un plan con los archivos por capa y los IDs del SPEC que cubre, y espera mi aprobación.
+>
+> Contrato (parte común igual a LevelDefinition del juego, en origin/develop de UCAB-hexablock-game):
+> - Un nivel es { id, gameId, number, difficulty, data }. difficulty es 'easy', 'medium' o 'hard'. data es un objeto JSON con la parte propia de cada variante: la API lo guarda tal cual (JSONB) y no lo interpreta, porque lo lee el Builder del juego. Es el "mismo esquema con una sección específica por gameId" del enunciado.
+> - Solo los juegos con hasLevels en REGISTERED_GAMES tienen niveles. En un juego sin niveles responde 404 GAME_NOT_FOUND.
+> - GET /games/{gameId}/levels: lista ordenada por number. GET /games/{gameId}/levels/{number}: uno solo, 404 LEVEL_NOT_FOUND si no existe. Los dos son públicos, sin token.
+> - PUT /games/{gameId}/levels/{number}: crea o reemplaza un nivel. Requiere JWT con role 'admin' (403 FORBIDDEN si es player, 401 si no hay token). Hazlo con el aspecto de autorización o con uno nuevo sobre IUseCase, como prefieras, pero que la regla de rol no quede en el controller.
+> - Propón cómo se convierte a alguien en admin de forma simple (por ejemplo un script npm que cambia el rol por email).
+> - Agrega niveles de ejemplo con un seed solo para desarrollo.
+> TDD, tests e2e con supertest y PGlite en memoria, Swagger y commits pequeños.
+> </pasted_content id="cf67">
+
+## 2026-11-29 17:53:28 UTC-04:00 · `feature/levels` · session `e7daab35`
+
+> <pasted_content id="cf67">
+> Apruebo el plan:
+> 1. El servidor deriva el id como ${gameId}-${number}.
+> 2. 201 al crear y 200 al reemplazar.
+> 3. user:set-role puede promover y degradar.
+> Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="cf67">
