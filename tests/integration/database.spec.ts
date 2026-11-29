@@ -4,8 +4,10 @@ import { join } from 'node:path';
 import { connectDatabase } from '../../src/infrastructure/persistence/database';
 import { users } from '../../src/infrastructure/persistence/schema';
 
-// Opening an on-disk PGlite twice takes a few seconds, more when the whole suite runs in parallel.
-jest.setTimeout(30_000);
+// Opening an on-disk PGlite twice takes about 5 s alone, but up to ~19 s (and once over 30 s) while
+// every worker of the full suite boots its own PGlite at the same time. The test checks persistence,
+// not speed, so the limit leaves room for that contention instead of failing at random.
+jest.setTimeout(120_000);
 
 describe('connectDatabase', () => {
   let dataDir: string;

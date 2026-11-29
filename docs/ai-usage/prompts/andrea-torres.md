@@ -179,3 +179,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 3. user:set-role puede promover y degradar.
 > Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
 > </pasted_content id="cf67">
+
+## 2026-11-29 18:19:31 UTC-04:00 · `feature/levels` · session `e7daab35`
+
+> Antes del PR: tests/integration/database.spec.ts falló por timeout corriendo toda la suite en paralelo. Arréglalo para que no falle al azar en CI (por ejemplo con el mismo timeout de 30 s que ya usan los otros tests con PGlite en disco) en un commit aparte, test: ... Corre la suite completa dos veces para confirmar. Después haz /open-pr.
