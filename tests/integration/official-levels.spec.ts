@@ -9,7 +9,11 @@ import { REGISTERED_GAMES } from '../../src/main/games';
 import { loadLevels, OFFICIAL_LEVELS_FOLDER } from '../../src/main/levels/load-levels';
 import { createTestDatabase, TestDatabase } from '../support/test-database';
 
-const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
+// Each test boots an in-memory PGlite and stores the 25 levels one by one. That takes ~1 s alone, but
+// went over Jest's 5 s default while every worker of the full suite boots its own PGlite.
+jest.setTimeout(30_000);
+
+const range =(count: number) => Array.from({ length: count }, (_, index) => index + 1);
 
 const OFFICIAL_IDS = [
   ...range(15).map((number) => `hexa-fit-${number}`),
