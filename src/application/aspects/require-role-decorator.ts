@@ -11,7 +11,7 @@ import { UseCaseDecorator } from './use-case-decorator';
  * as unauthenticated before its role is looked at.
  *
  * The wrapped use case receives only the input: it is allowed to run, but does not depend on who
- * asked, so it can also be run by trusted code with no caller (e.g. the development seed).
+ * asked, so it can also be run by trusted code with no caller (e.g. `npm run db:levels`).
  */
 export class RequireRoleDecorator<TIn, TOut> extends UseCaseDecorator<
   ActorRequest<TIn>,
