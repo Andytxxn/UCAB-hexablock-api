@@ -1,0 +1,7 @@
+{
+  "id": "hexa-sort-06",
+  "number": 6,
+  "difficulty": "medium",
+  "goals": 6,
+  "colors": ["red", "blue", "green", "yellow"]
+}

@@ -183,3 +183,32 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-29 18:19:31 UTC-04:00 · `feature/levels` · session `e7daab35`
 
 > Antes del PR: tests/integration/database.spec.ts falló por timeout corriendo toda la suite en paralelo. Arréglalo para que no falle al azar en CI (por ejemplo con el mismo timeout de 30 s que ya usan los otros tests con PGlite en disco) en un commit aparte, test: ... Corre la suite completa dos veces para confirmar. Después haz /open-pr.
+
+## 2026-12-08 12:18:31 UTC-04:00 · `develop` · session `8b3ab01f`
+
+> /start-task
+
+## 2026-12-08 12:19:07 UTC-04:00 · `develop` · session `8b3ab01f`
+
+> /start-task feature officials levels
+
+## 2026-12-08 12:19:51 UTC-04:00 · `feature/official-levels` · session `8b3ab01f`
+
+> <pasted_content id="0870">
+> Carga en la API los niveles reales del juego en lugar de los de ejemplo. Antes de escribir código, muéstrame un plan y espera mi aprobación.
+>
+> - Los niveles oficiales están en UCAB-hexablock-game (origin/develop), en assets/levels/hexa-fit/ (15) y assets/levels/hexa-sort/ (10). Cada archivo tiene id, number y difficulty, más los campos propios de cada juego (Fit: figure, pieces, parMoves, parSeconds; Sort: goals, colors). Lo propio de cada juego es el data de la API; el id lo sigue derivando la API como ${gameId}-${number}.
+> - Cópialos a este repo y reemplaza los 6 niveles inventados del seed por estos 25.
+> - Tiene que haber una forma de cargarlos también en producción (cuando despleguemos la API), idempotente, sin borrar nada más. Propón cuál.
+> - Test que compruebe que se cargan los 25 y que GET /games/{gameId}/levels devuelve el data igual al archivo.
+> - Commits pequeños.
+> </pasted_content id="0870">
+
+## 2026-12-08 12:24:22 UTC-04:00 · `feature/official-levels` · session `8b3ab01f`
+
+> <pasted_content id="0870">
+> Apruebo el plan:
+> 1. (b) solo crear los que faltan, con --overwrite para pisarlos a propósito.
+> 2. Mantenemos hexa-fit-1. Ya revisé el cliente: el id del nivel solo se usa como key de React en la pantalla de niveles, y el progreso identifica los niveles por number, así que no afecta.
+> Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía.
+> </pasted_content id="0870">
