@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "ts-node --transpile-only src/main/cli/seed-levels.ts",
+    "db:levels": "node dist/main/cli/load-levels.js",
     "user:set-role":"ts-node --transpile-only src/main/cli/set-role.ts",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./tests/e2e/jest-e2e.json"
   },
