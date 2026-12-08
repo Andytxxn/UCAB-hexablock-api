@@ -27,6 +27,7 @@ the migrations itself on start-up. Delete that folder to start from an empty dat
 | `DATABASE_URL` | production | — | PostgreSQL connection string. When set, PGlite is not used |
 | `PGLITE_DATA_DIR` | no | `./.data/pglite` | Folder of the development database when `DATABASE_URL` is not set |
 | `PORT` | no | `3000` | HTTP port |
+| `CORS_ORIGINS` | no | — | Comma-separated origins allowed to call the API from a browser, e.g. `http://localhost:8081` for the game's `npm run web`. They may send the `Authorization` header. Missing or empty: no cross-origin caller is allowed |
 
 `.env` is read on start-up when present; deployments set real environment variables instead.
 

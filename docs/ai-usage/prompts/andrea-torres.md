@@ -216,3 +216,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-08 12:38:48 UTC-04:00 · `feature/official-levels` · session `8b3ab01f`
 
 > /open-pr
+
+## 2026-12-08 13:59:54 UTC-04:00 · `develop` · session `3c499c0d`
+
+> /start-task fix enable cors
+
+## 2026-12-08 14:00:19 UTC-04:00 · `fix/enable-cors` · session `3c499c0d`
+
+> Habilita CORS en la API para que la versión web del juego (npm run web, http://localhost:8081) pueda llamarla. Los orígenes permitidos van en una variable de entorno (CORS_ORIGINS, separados por coma, agrégala a .env.example), no en el código. Que permita el header Authorization. Test e2e que compruebe la respuesta al preflight (OPTIONS) para un origen permitido y para uno no permitido. Commits pequeños y al terminar /open-pr.
