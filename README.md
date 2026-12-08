@@ -41,20 +41,30 @@ npm run db:migrate                       # apply migrations to DATABASE_URL (or 
 
 PostgreSQL is never migrated automatically: run `npm run db:migrate` as a deployment step.
 
-### Example levels and admins
+### Official levels and admins
 
 ```sh
-npm run db:seed                                      # example levels for Hexa Fit and Hexa Sort
+npm run build                                        # db:levels runs the compiled code
+npm run db:levels                                    # add the official levels that are missing
+npm run db:levels -- --overwrite                     # also replace existing ones with the files
 npm run user:set-role -- ana@example.com admin       # promote a registered user to admin
 npm run user:set-role -- ana@example.com player      # demote it back to player
 ```
 
 Both use the same database settings as the API (`DATABASE_URL`, or the PGlite folder) and read `.env`.
 
-- **`db:seed`** stores three levels of each level-based game
-  ([`src/main/seeds/levels.ts`](src/main/seeds/levels.ts)). Running it again replaces them with the
-  same values. It is for development only and refuses to run with `NODE_ENV=production`. The shape of
-  their `data` is only an example taken from the statement; the game's level Builder sets the real one.
+- **`db:levels`** loads the official levels of [`levels/`](levels/README.md): the 15 of Hexa Fit and
+  the 10 of Hexa Sort, copied unchanged from the game client's `assets/levels/`. It is meant for every
+  environment, production included: run it in each deployment right after `npm run db:migrate`.
+  - **Idempotent:** without flags it only creates the levels that are missing, so it never undoes a
+    change an admin made with `PUT`; running it again changes nothing.
+  - **`--overwrite`** also replaces the existing levels with the same numbers as the files: use it on
+    purpose, after copying updated files from the game repository.
+  - It never deletes levels: one an admin added with another number stays.
+  - It runs `node dist/...`, so it needs no development dependencies, only a build.
+  - It prints how many levels it created, replaced and found already present, and fails if a file is
+    invalid ([`src/infrastructure/levels/level-files.ts`](src/infrastructure/levels/level-files.ts),
+    [`src/main/levels/load-levels.ts`](src/main/levels/load-levels.ts)).
 - **`user:set-role`** finds the user by email (case and surrounding spaces do not matter) and changes
   its role. The role travels inside the JWT, so the user must **log in again** to get a token with
   the new role; a token issued before keeps the old role until it expires. There is no HTTP endpoint
@@ -176,7 +186,7 @@ Team decisions (SPEC section 14):
 
 The level definitions of the level-based games (Hexa Fit, Hexa Sort), so levels can be added without
 an app update. Reading is public; saving needs the token of an **admin** (see
-[Example levels and admins](#example-levels-and-admins)).
+[Official levels and admins](#official-levels-and-admins)).
 
 | Endpoint | Body | Success | Errors |
 | --- | --- | --- | --- |
@@ -186,11 +196,11 @@ an app update. Reading is public; saving needs the token of an **admin** (see
 
 ```json
 {
-  "id": "hexa-sort-2",
+  "id": "hexa-sort-4",
   "gameId": "hexa-sort",
-  "number": 2,
+  "number": 4,
   "difficulty": "medium",
-  "data": { "boardRadius": 2, "goals": 3 }
+  "data": { "goals": 4, "colors": ["red", "blue", "green"] }
 }
 ```
 
@@ -211,6 +221,11 @@ Team decisions (SPEC section 14):
 - **Games without levels:** an endless game (Hexa Lines, Hexa Merge) or an unknown id answers
   `404 GAME_NOT_FOUND` on every level endpoint; which games have levels is `hasLevels` in
   `src/main/games.ts`.
+- **Official levels:** the files of [`levels/`](levels/README.md) are the source of the levels the
+  game ships with. Every field of a file except `id`, `number` and `difficulty` is its `data`; the
+  file's `id` (`hexa-fit-01`) is ignored and the API derives its own (`hexa-fit-1`). The client uses
+  the id only as a list key and identifies levels by `number`, so the difference does not matter.
+  `db:levels` adds the missing ones and touches existing ones only with `--overwrite`.
 - **Storage:** one generic table, `level_definitions`, unique on (`game_id`, `number`), which also
   serves the list sorted by number. The request body is limited to 100 kB (the Express default).
 
@@ -253,5 +268,5 @@ Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorizatio
 turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
 at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
 aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
-`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, the development seed runs it
+`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, `npm run db:levels` runs it
 directly, without the aspects. The level reads are public and run unwrapped.

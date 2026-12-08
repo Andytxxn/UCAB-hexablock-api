@@ -14,17 +14,23 @@ export class PutLevelDto {
   @ApiProperty({
     type: 'object',
     additionalProperties: true,
+    // The shape of the official Hexa Fit levels (levels/hexa-fit/): cells are [q, r] axial coordinates.
     example: {
       figure: [
-        { q: 0, r: 0 },
-        { q: 1, r: 0 },
+        [0, 0],
+        [1, 0],
       ],
       pieces: [
-        [
-          { q: 0, r: 0 },
-          { q: 1, r: 0 },
-        ],
+        {
+          id: 'a',
+          cells: [
+            [0, 0],
+            [1, 0],
+          ],
+        },
       ],
+      parMoves: 1,
+      parSeconds: 15,
     },
     description:
       'The section specific to the gameId: any JSON object. Stored and returned as it is; the API ' +

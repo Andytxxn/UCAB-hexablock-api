@@ -19,7 +19,28 @@ export class LevelDto {
   @ApiProperty({
     type: 'object',
     additionalProperties: true,
-    example: { figure: [{ q: 0, r: 0 }], pieces: [[{ q: 0, r: 0 }]] },
+    // Hexa Fit level 1 of levels/hexa-fit/01.json: cells are [q, r] axial coordinates.
+    example: {
+      figure: [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ],
+      pieces: [
+        { id: 'a', cells: [[0, 0]] },
+        {
+          id: 'b',
+          cells: [
+            [0, 0],
+            [-1, 1],
+            [0, 1],
+          ],
+        },
+      ],
+      parMoves: 2,
+      parSeconds: 30,
+    },
     description: 'The section specific to the gameId, exactly as it was saved',
   })
   data: Record<string, unknown>;
