@@ -112,7 +112,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - A plan for the official levels with two decisions and a recommendation each (create-only or overwrite in production, and the `hexa-fit-01` / `hexa-fit-1` id mismatch). Then the 25 files copied unchanged into `levels/`, a file reader, `npm run db:levels [--overwrite]` (compiled, idempotent, never deletes), unit, integration and e2e tests (the `GET` data is compared with the raw files), Swagger examples with the real `data` shape, the dev-only `db:seed` removed and the README updated, in eight small commits. A suite timeout under parallel load was found by the full run and fixed in its own commit.
 - **Team modifications:**
   - Andrea Torres: Reviewed the plan before any code and chose: server-derived level id ${gameId}-${number} (agreed with the game team, which then dropped the id from the game domain), 201 on create and 200 on replace, and a set-role script that can promote and demote. Asked for the role rule outside the controller and for a development seed. Asked to fix the flaky database integration test before opening the PR.
-  - Andrea Torres (official levels): chose create-only loading with `--overwrite` to replace on purpose, so production never undoes an admin's edit; kept the derived `hexa-fit-1` id after checking that the client uses the id only as a React key and identifies levels by `number`.
+  - Andrea Torres (official levels): Reviewed the plan before any code and chose: create-only loading with an explicit `--overwrite` flag, and keeping the API-derived id (`hexa-fit-1`) after checking that the client only uses the level id as a React key.
 
 ## Critical Evaluation
 
