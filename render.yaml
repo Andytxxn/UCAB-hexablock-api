@@ -1,0 +1,33 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): the API as a free Node web service and a
+# free Render Postgres database, in the same region so the API uses the database's internal URL.
+services:
+  - type: web
+    name: hexablock-api
+    runtime: node # Node version from .nvmrc
+    plan: free
+    region: oregon
+    # NODE_ENV=production makes npm skip devDependencies, but the build needs them (nest, tsc).
+    # They are pruned after the build, so the running service has production dependencies only.
+    buildCommand: npm ci --include=dev && npm run build && npm prune --omit=dev
+    # Free instances have no pre-deploy command, so migrations and official levels run before every
+    # start. Both are idempotent: they only apply what is missing.
+    startCommand: npm run db:migrate:prod && npm run db:levels && npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hexablock-db
+          property: connectionString
+      # PORT is set by Render. CORS_ORIGINS is left out on purpose: the Android app does not need
+      # CORS, and a missing CORS_ORIGINS lets no browser on another origin call the API.
+
+databases:
+  - name: hexablock-db
+    plan: free
+    region: oregon
+    databaseName: hexablock
+    user: hexablock
