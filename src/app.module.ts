@@ -8,10 +8,11 @@ import { LeaderboardModule } from './main/leaderboard.module';
 import { LevelsModule } from './main/levels.module';
 import { ProgressModule } from './main/progress.module';
 import { ErrorResponseFilter } from './presentation/http/errors/error-response.filter';
+import { HealthController } from './presentation/http/health/health.controller';
 
 @Module({
   imports: [DatabaseModule, AuthModule, ProgressModule, LeaderboardModule, LevelsModule],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [
     AppService,
     // Registered as providers rather than in main.ts so tests that boot AppModule get them too.

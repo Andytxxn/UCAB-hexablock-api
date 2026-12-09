@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-api — HexaBlock Suite backend (REST API)
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-09
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD) |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment |
 
 ## Usage Log
 
@@ -113,6 +113,20 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: Reviewed the plan before any code and chose: server-derived level id ${gameId}-${number} (agreed with the game team, which then dropped the id from the game domain), 201 on create and 200 on replace, and a set-role script that can promote and demote. Asked for the role rule outside the controller and for a development seed. Asked to fix the flaky database integration test before opening the PR.
   - Andrea Torres (official levels): Reviewed the plan before any code and chose: create-only loading with an explicit `--overwrite` flag, and keeping the API-derived id (`hexa-fit-1`) after checking that the client only uses the level id as a React key.
+
+### Entry 006 — Render deployment
+
+- **Dates:** 2026-12-09 → 2026-12-09 · **Authors:** Andrea Torres · **Branches / PRs:** `chore/render-deployment`
+- **Task:** Prepare the API for Render's free plan: a Blueprint with a free Node web service and a free Render Postgres, migrations and official levels before start, no development dependencies at runtime, a health check endpoint and README instructions to deploy and wake the API.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-12-09: plan a `render.yaml` (free web service and Postgres joined by `DATABASE_URL`, generated `JWT_SECRET`, `NODE_ENV=production`, no `CORS_ORIGINS`), run `db:migrate` and `db:levels` before start (pre-deploy if the free plan allows it), check the Postgres connection, SSL and dev dependencies, add `GET /health`, document deploying and waking the API, and wait for approval.
+  - 2026-12-09: approve the plan with a `db:migrate:prod` script on drizzle-orm's migrator plus `npm prune --omit=dev`, `CORS_ORIGINS` left out and a `/health` that does not query the database, and carry on with every commit.
+- **Result obtained:**
+  - A plan backed by Render's docs: no pre-deploy command on free instances (so the steps go in the start command), `npm ci` skipping the devDependencies the build needs under `NODE_ENV=production`, `db:migrate` depending on drizzle-kit, no SSL on the internal URL, and the free plan limits; three decisions with a recommendation each.
+  - `GET /health` with Swagger, `migrateDatabase` and `npm run db:migrate:prod`, `render.yaml` and the README "Deployment (Render)" section, with integration and e2e tests, in four small commits. The build and start commands were checked in a clean copy with `NODE_ENV=production` and pruned dependencies (migrations, 25 levels, `/health` answering `ok`); the PostgreSQL migration happy path is only verified on the first Render deploy.
+- **Team modifications:**
+  - Andrea Torres: Reviewed the plan before any code and chose: a production migration CLI with drizzle-orm's migrator plus `npm prune --omit=dev` (instead of keeping drizzle-kit at runtime), leaving `CORS_ORIGINS` out of the Blueprint, and a liveness-only `/health` that does not query the database.
 
 ## Critical Evaluation
 
