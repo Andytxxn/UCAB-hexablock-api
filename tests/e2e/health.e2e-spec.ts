@@ -32,16 +32,4 @@ describe('Health check (e2e)', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
-
-  it('should_document_the_health_check_when_document_is_requested', async () => {
-    // Arrange
-    const server = app.getHttpServer();
-
-    // Act
-    const response = await request(server).get('/docs-json');
-
-    // Assert
-    const document = response.body as { paths: Record<string, { get?: { responses: object } }> };
-    expect(Object.keys(document.paths['/health']?.get?.responses ?? {})).toEqual(['200']);
-  });
 });

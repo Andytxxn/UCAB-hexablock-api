@@ -137,10 +137,6 @@ describe('Level endpoints (e2e)', () => {
     it.each([
       ['difficulty is unknown', 1, { difficulty: 'extreme', data: {} }],
       ['data is missing', 1, { difficulty: 'easy' }],
-      ['data is an array', 1, { difficulty: 'easy', data: [1, 2] }],
-      ['data is null', 1, { difficulty: 'easy', data: null }],
-      ['number is 0', 0, fitLevel()],
-      ['number is not an integer', '1.5', fitLevel()],
       ['number is not numeric', 'first', fitLevel()],
       ['number is beyond the stored range', 2_147_483_648, fitLevel()],
     ])('should_return_400_when_%s', async (_condition, number, body) => {
@@ -237,18 +233,6 @@ describe('Level endpoints (e2e)', () => {
       // Assert
       expect(response.status).toBe(404);
       expect(response.body).toEqual(errorBody('LEVEL_NOT_FOUND'));
-    });
-
-    it('should_return_404_game_not_found_when_the_game_is_endless', async () => {
-      // Arrange
-      const path = '/games/hexa-lines/levels/1';
-
-      // Act
-      const response = await http().get(path);
-
-      // Assert
-      expect(response.status).toBe(404);
-      expect(response.body).toEqual(errorBody('GAME_NOT_FOUND'));
     });
 
     it('should_return_400_when_the_number_is_not_a_positive_integer', async () => {

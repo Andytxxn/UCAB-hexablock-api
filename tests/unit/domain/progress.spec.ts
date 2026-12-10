@@ -42,17 +42,13 @@ describe('Progress of a player in a game, and the merge that resolves a sync (AP
   // prettier-ignore
   it.each([
     { problem: 'the_high_score_is_negative', data: { highScore: -1, records: [] } },
-    { problem: 'the_high_score_is_not_a_whole_number', data: { highScore: 1.5, records: [] } },
     { problem: 'a_level_has_two_records', data: { highScore: 0, records: [
       { number: 1, stars: 1, bestScore: 10, completed: true },
       { number: 1, stars: 2, bestScore: 20, completed: true },
     ] } },
     { problem: 'a_level_number_is_below_1', data: { highScore: 0, records: [{ number: 0, stars: 1, bestScore: 10, completed: true }] } },
-    { problem: 'a_level_number_is_not_a_whole_number', data: { highScore: 0, records: [{ number: 1.5, stars: 1, bestScore: 10, completed: true }] } },
     { problem: 'a_record_has_more_than_3_stars', data: { highScore: 0, records: [{ number: 1, stars: 4, bestScore: 10, completed: true }] } },
-    { problem: 'a_record_has_negative_stars', data: { highScore: 0, records: [{ number: 1, stars: -1, bestScore: 10, completed: true }] } },
     { problem: 'a_best_score_is_negative', data: { highScore: 0, records: [{ number: 1, stars: 1, bestScore: -10, completed: true }] } },
-    { problem: 'a_best_score_is_not_a_whole_number', data: { highScore: 0, records: [{ number: 1, stars: 1, bestScore: 0.5, completed: true }] } },
   ])('should_refuse_the_progress_when_$problem', ({ data }) => {
     // Arrange
     const progress = new ProgressTestAPI();

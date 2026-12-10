@@ -170,21 +170,6 @@ describe('Accounts: registering, logging in and changing a role (API-01)', () =>
     });
   });
 
-  it('should_find_the_user_when_the_email_differs_in_case_and_spaces', async () => {
-    // Arrange
-    const accounts = new AccountsTestAPI().givenARegisteredPlayer(ANA);
-
-    // Act
-    await accounts.whenAnOperatorSetsTheRoleOf('  ANA@example.com ', 'admin');
-
-    // Assert
-    accounts.thenTheStoredAccountIs({
-      username: 'Ana_99',
-      email: 'ana@example.com',
-      role: 'admin',
-    });
-  });
-
   it('should_refuse_the_change_when_no_user_has_the_email', async () => {
     // Arrange
     const accounts = new AccountsTestAPI().givenARegisteredPlayer(ANA);

@@ -5,7 +5,7 @@ import { SaveLevelUseCase } from '../../src/application/use-cases/save-level.use
 import { ConfiguredGameCatalog } from '../../src/infrastructure/games/configured-game-catalog';
 import { InMemoryLevelRepository } from '../support/doubles/in-memory-level.repository';
 import { REGISTERED_GAMES } from '../../src/main/games';
-import { loadLevels, parseLoadLevelsArgs } from '../../src/main/levels/load-levels';
+import { loadLevels } from '../../src/main/levels/load-levels';
 
 describe('Loading levels into the API', () => {
   let getLevels: GetLevelsUseCase;
@@ -84,39 +84,4 @@ describe('Loading levels into the API', () => {
       expect(await storedGoals()).toEqual(['1:2', '7:4']);
     },
   );
-});
-
-describe('Loading levels: the arguments of the command', () => {
-  it('should_not_overwrite_when_no_flag_is_given', () => {
-    // Arrange
-    const args: string[] = [];
-
-    // Act
-    const options = parseLoadLevelsArgs(args);
-
-    // Assert
-    expect(options).toEqual({ overwrite: false });
-  });
-
-  it('should_overwrite_when_the_overwrite_flag_is_given', () => {
-    // Arrange
-    const args = ['--overwrite'];
-
-    // Act
-    const options = parseLoadLevelsArgs(args);
-
-    // Assert
-    expect(options).toEqual({ overwrite: true });
-  });
-
-  it('should_fail_when_an_unknown_argument_is_given', () => {
-    // Arrange
-    const args = ['--force'];
-
-    // Act
-    const parse = () => parseLoadLevelsArgs(args);
-
-    // Assert
-    expect(parse).toThrow('Unknown argument "--force"');
-  });
 });

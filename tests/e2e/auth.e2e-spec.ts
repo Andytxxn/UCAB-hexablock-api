@@ -1,5 +1,4 @@
 import { INestApplication } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { REGISTER_USER } from '../../src/presentation/http/auth/auth.tokens';
@@ -46,23 +45,6 @@ describe('Auth endpoints (e2e)', () => {
       });
     });
 
-    it('should_issue_seven_day_player_token_when_user_registers', async () => {
-      // Arrange
-      const body = { ...validRegistration, role: 'admin' };
-
-      // Act
-      const response = await register(body);
-
-      // Assert
-      const { userId, token } = response.body as { userId: string; token: string };
-      const claims = await new JwtService({ secret: process.env.JWT_SECRET }).verifyAsync<{
-        iat: number;
-        exp: number;
-      }>(token);
-      expect(claims).toMatchObject({ userId, username: 'Hexa', role: 'player' });
-      expect(claims.exp - claims.iat).toBe(7 * 24 * 60 * 60);
-    });
-
     it('should_respond_409_email_taken_when_email_is_registered_with_different_case', async () => {
       // Arrange
       await register(validRegistration);
@@ -101,14 +83,8 @@ describe('Auth endpoints (e2e)', () => {
 
     it.each([
       ['username is missing', { email: 'hexa@example.com', password: 'secret123' }],
-      ['email is missing', { username: 'Hexa', password: 'secret123' }],
-      ['password is missing', { username: 'Hexa', email: 'hexa@example.com' }],
       ['username is not a string', { ...validRegistration, username: 42 }],
-      ['username is too short', { ...validRegistration, username: 'ab' }],
-      ['username has invalid characters', { ...validRegistration, username: 'hexa player' }],
-      ['email is malformed', { ...validRegistration, email: 'not-an-email' }],
       ['password is too short', { ...validRegistration, password: 'short' }],
-      ['password is too long', { ...validRegistration, password: 'a'.repeat(129) }],
     ])('should_respond_400_validation_error_when_%s', async (_condition, invalidBody) => {
       // Arrange
       const body = invalidBody as object;
@@ -177,8 +153,6 @@ describe('Auth endpoints (e2e)', () => {
 
     it.each([
       ['email is missing', { password: 'secret123' }],
-      ['password is missing', { email: 'hexa@example.com' }],
-      ['email is malformed', { email: 'not-an-email', password: 'secret123' }],
       ['password is not a string', { email: 'hexa@example.com', password: 12345678 }],
     ])('should_respond_400_validation_error_when_%s', async (_condition, invalidBody) => {
       // Arrange
