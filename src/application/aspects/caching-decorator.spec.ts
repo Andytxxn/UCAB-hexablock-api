@@ -1,5 +1,5 @@
-import { ManualClock } from '../../../tests/fakes/manual-clock';
-import { ScriptedUseCase } from '../../../tests/fakes/scripted-use-case';
+import { ManualClock } from '../../../tests/support/doubles/manual-clock';
+import { ScriptedUseCase } from '../../../tests/support/doubles/scripted-use-case';
 import { CachingDecorator, CachingOptions } from './caching-decorator';
 
 const TTL_MS = 30_000;

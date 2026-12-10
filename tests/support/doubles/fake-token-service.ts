@@ -1,4 +1,4 @@
-import { ITokenService, TokenClaims } from '../../src/application/ports/out/token-service.port';
+import { ITokenService, TokenClaims } from '../../../src/application/ports/out/token-service.port';
 
 /** Encodes the claims as readable JSON so tests can check what a token carries. */
 export class FakeTokenService implements ITokenService {

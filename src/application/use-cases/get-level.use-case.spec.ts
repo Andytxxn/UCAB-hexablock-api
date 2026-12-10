@@ -1,8 +1,8 @@
 import { InvalidLevelError, LevelNotFoundError } from '../../domain/levels/level-errors';
 import { GameNotFoundError } from '../../domain/progress/progress-errors';
-import { FakeGameCatalog } from '../../../tests/fakes/fake-game-catalog';
-import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level.repository';
-import { buildLevel, levelView } from '../../../tests/fakes/level.fixture';
+import { FakeGameCatalog } from '../../../tests/support/doubles/fake-game-catalog';
+import { InMemoryLevelRepository } from '../../../tests/support/doubles/in-memory-level.repository';
+import { buildLevel, levelView } from '../../../tests/support/doubles/level.fixture';
 import { GetLevelUseCase } from './get-level.use-case';
 
 describe('GetLevelUseCase', () => {

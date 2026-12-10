@@ -1,5 +1,5 @@
-import { TokenClaims } from '../../src/application/ports/out/token-service.port';
-import { ITokenVerifier } from '../../src/application/ports/out/token-verifier.port';
+import { TokenClaims } from '../../../src/application/ports/out/token-service.port';
+import { ITokenVerifier } from '../../../src/application/ports/out/token-verifier.port';
 
 /** Accepts only the tokens it was told about. */
 export class FakeTokenVerifier implements ITokenVerifier {

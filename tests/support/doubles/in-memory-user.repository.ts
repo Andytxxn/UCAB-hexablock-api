@@ -1,8 +1,8 @@
-import { IUserRepository } from '../../src/application/ports/out/user-repository.port';
-import { Email } from '../../src/domain/user/email';
-import { EmailAlreadyTakenError, UsernameAlreadyTakenError } from '../../src/domain/user/errors';
-import { User } from '../../src/domain/user/user';
-import { Username } from '../../src/domain/user/username';
+import { IUserRepository } from '../../../src/application/ports/out/user-repository.port';
+import { Email } from '../../../src/domain/user/email';
+import { EmailAlreadyTakenError, UsernameAlreadyTakenError } from '../../../src/domain/user/errors';
+import { User } from '../../../src/domain/user/user';
+import { Username } from '../../../src/domain/user/username';
 
 export class InMemoryUserRepository implements IUserRepository {
   private readonly users: User[] = [];

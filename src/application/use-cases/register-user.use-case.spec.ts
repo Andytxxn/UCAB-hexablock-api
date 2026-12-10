@@ -1,9 +1,9 @@
-import { FakePasswordHasher } from '../../../tests/fakes/fake-password-hasher';
-import { FakeTokenService } from '../../../tests/fakes/fake-token-service';
-import { FixedClock } from '../../../tests/fakes/fixed-clock';
-import { InMemoryUserRepository } from '../../../tests/fakes/in-memory-user.repository';
-import { SequentialIdGenerator } from '../../../tests/fakes/sequential-id-generator';
-import { buildUser } from '../../../tests/fakes/user.fixture';
+import { FakePasswordHasher } from '../../../tests/support/doubles/fake-password-hasher';
+import { FakeTokenService } from '../../../tests/support/doubles/fake-token-service';
+import { FixedClock } from '../../../tests/support/doubles/fixed-clock';
+import { InMemoryUserRepository } from '../../../tests/support/doubles/in-memory-user.repository';
+import { SequentialIdGenerator } from '../../../tests/support/doubles/sequential-id-generator';
+import { buildUser } from '../../../tests/support/doubles/user.fixture';
 import { Email } from '../../domain/user/email';
 import {
   EmailAlreadyTakenError,

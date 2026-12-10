@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { REGISTER_USER } from '../../src/presentation/http/auth/auth.tokens';
 import { startTestApp } from '../support/test-app';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 // Booting Nest, hashing with real argon2 and migrating PGlite add up to a few seconds per test.
 jest.setTimeout(30_000);

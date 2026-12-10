@@ -1,5 +1,5 @@
 import { users } from '../../src/infrastructure/persistence/schema';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const UNIQUE_VIOLATION = '23505';
 const INVALID_TEXT_REPRESENTATION = '22P02';

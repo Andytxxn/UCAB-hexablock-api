@@ -4,7 +4,7 @@ import { App } from 'supertest/types';
 import { ChangeUserRoleUseCase } from '../../src/application/use-cases/change-user-role.use-case';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
 import { startTestApp } from '../support/test-app';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 // Booting Nest, hashing with real argon2 and migrating PGlite add up to a few seconds per test.
 jest.setTimeout(60_000);

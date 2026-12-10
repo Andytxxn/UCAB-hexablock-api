@@ -1,6 +1,6 @@
-import { IProgressRepository } from '../../src/application/ports/out/progress-repository.port';
-import { GameId } from '../../src/domain/progress/game-id';
-import { PlayerProgress } from '../../src/domain/progress/player-progress';
+import { IProgressRepository } from '../../../src/application/ports/out/progress-repository.port';
+import { GameId } from '../../../src/domain/progress/game-id';
+import { PlayerProgress } from '../../../src/domain/progress/player-progress';
 
 /** Single-threaded, so every update is already atomic. */
 export class InMemoryProgressRepository implements IProgressRepository {

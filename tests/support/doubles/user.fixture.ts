@@ -1,6 +1,6 @@
-import { Email } from '../../src/domain/user/email';
-import { User } from '../../src/domain/user/user';
-import { Username } from '../../src/domain/user/username';
+import { Email } from '../../../src/domain/user/email';
+import { User } from '../../../src/domain/user/user';
+import { Username } from '../../../src/domain/user/username';
 
 interface UserFixture {
   id?: string;

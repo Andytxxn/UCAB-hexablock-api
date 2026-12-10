@@ -1,4 +1,4 @@
-import { IUseCase } from '../../src/application/ports/in/use-case';
+import { IUseCase } from '../../../src/application/ports/in/use-case';
 
 /**
  * Inner use case for the cache aspect. Each run returns `<input>#<run number>`, so a test can tell a

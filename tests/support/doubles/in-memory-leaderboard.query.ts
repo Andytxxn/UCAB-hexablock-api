@@ -1,9 +1,9 @@
 import {
   ILeaderboardQuery,
   ScoreCriterion,
-} from '../../src/application/ports/out/leaderboard-query.port';
-import { PlayerScore } from '../../src/domain/leaderboard/ranking';
-import { PlayerProgress } from '../../src/domain/progress/player-progress';
+} from '../../../src/application/ports/out/leaderboard-query.port';
+import { PlayerScore } from '../../../src/domain/leaderboard/ranking';
+import { PlayerProgress } from '../../../src/domain/progress/player-progress';
 
 interface Stored {
   readonly username: string;

@@ -1,10 +1,10 @@
-import { IUseCase } from '../../src/application/ports/in/use-case';
+import { IUseCase } from '../../../src/application/ports/in/use-case';
 
 type Outcome<TOut> = { readonly result: TOut } | { readonly error: Error };
 
 /**
  * Inner use case for the aspects: resolves with a fixed result or rejects with a fixed error.
- * Same fake as the game client (UCAB-hexablock-game, tests/fakes/stub-use-case.ts).
+ * Same fake as the game client (UCAB-hexablock-game, tests/support/doubles/stub-use-case.ts).
  */
 export class StubUseCase<TIn, TOut> implements IUseCase<TIn, TOut> {
   executed = false;

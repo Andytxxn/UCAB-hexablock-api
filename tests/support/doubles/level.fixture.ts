@@ -1,5 +1,5 @@
-import { LevelDefinition } from '../../src/domain/levels/level-definition';
-import { toGameId } from '../../src/domain/progress/game-id';
+import { LevelDefinition } from '../../../src/domain/levels/level-definition';
+import { toGameId } from '../../../src/domain/progress/game-id';
 
 interface LevelFixture {
   gameId?: string;

@@ -3,7 +3,7 @@ import { GetLevelUseCase } from '../../application/use-cases/get-level.use-case'
 import { GetLevelsUseCase } from '../../application/use-cases/get-levels.use-case';
 import { SaveLevelUseCase } from '../../application/use-cases/save-level.use-case';
 import { ConfiguredGameCatalog } from '../../infrastructure/games/configured-game-catalog';
-import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level.repository';
+import { InMemoryLevelRepository } from '../../../tests/support/doubles/in-memory-level.repository';
 import { REGISTERED_GAMES } from '../games';
 import { loadLevels, parseLoadLevelsArgs } from './load-levels';
 

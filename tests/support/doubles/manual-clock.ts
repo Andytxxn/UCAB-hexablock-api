@@ -1,4 +1,4 @@
-import { IClock } from '../../src/application/ports/out/clock.port';
+import { IClock } from '../../../src/application/ports/out/clock.port';
 
 /** A clock that only moves when the test moves it. */
 export class ManualClock implements IClock {

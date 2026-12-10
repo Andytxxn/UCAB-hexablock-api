@@ -1,5 +1,5 @@
-import { LevelRecordProps } from '../../src/domain/progress/level-record';
-import { PlayerProgress } from '../../src/domain/progress/player-progress';
+import { LevelRecordProps } from '../../../src/domain/progress/level-record';
+import { PlayerProgress } from '../../../src/domain/progress/player-progress';
 
 export interface ProgressView {
   gameId: string;

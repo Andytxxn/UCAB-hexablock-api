@@ -1,7 +1,7 @@
 import { toGameId } from '../../src/domain/progress/game-id';
 import { DrizzleLevelRepository } from '../../src/infrastructure/persistence/drizzle-level.repository';
-import { buildLevel, levelView } from '../fakes/level.fixture';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { buildLevel, levelView } from '../support/doubles/level.fixture';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const FIT = toGameId('hexa-fit');
 

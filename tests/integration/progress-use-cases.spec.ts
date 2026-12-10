@@ -5,9 +5,9 @@ import { ConfiguredGameCatalog } from '../../src/infrastructure/games/configured
 import { DrizzleProgressRepository } from '../../src/infrastructure/persistence/drizzle-progress.repository';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
 import { REGISTERED_GAMES } from '../../src/main/games';
-import { progressView } from '../fakes/progress.fixture';
-import { buildUser } from '../fakes/user.fixture';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { progressView } from '../support/doubles/progress.fixture';
+import { buildUser } from '../support/doubles/user.fixture';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const ANA: Actor = { userId: '00000000-0000-4000-8000-000000000001', role: 'player' };
 

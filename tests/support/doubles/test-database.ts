@@ -1,4 +1,4 @@
-import { connectDatabase, DatabaseConnection } from '../../src/infrastructure/persistence/database';
+import { connectDatabase, DatabaseConnection } from '../../../src/infrastructure/persistence/database';
 
 export type TestDatabase = DatabaseConnection;
 

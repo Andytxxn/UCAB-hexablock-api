@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
 import { DATABASE_CONNECTION } from '../../src/main/tokens';
-import { TestDatabase } from './test-database';
+import { TestDatabase } from './doubles/test-database';
 
 /** Replaces any provider of the real module graph, keyed by its injection token. */
 export type ProviderOverrides = Map<symbol, unknown>;
