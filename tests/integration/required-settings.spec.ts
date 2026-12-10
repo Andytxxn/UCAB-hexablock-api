@@ -1,6 +1,6 @@
-import { requireEnv } from './env';
+import { requireEnv } from '../../src/main/env';
 
-describe('requireEnv', () => {
+describe('Required settings: what the API cannot start without', () => {
   it('should_return_the_value_when_the_variable_is_set', () => {
     // Arrange
     const env = { JWT_SECRET: 'abc' };

@@ -1,13 +1,13 @@
-import { SaveLevelInput } from '../../application/ports/in/levels.port';
-import { GetLevelUseCase } from '../../application/use-cases/get-level.use-case';
-import { GetLevelsUseCase } from '../../application/use-cases/get-levels.use-case';
-import { SaveLevelUseCase } from '../../application/use-cases/save-level.use-case';
-import { ConfiguredGameCatalog } from '../../infrastructure/games/configured-game-catalog';
-import { InMemoryLevelRepository } from '../../../tests/support/doubles/in-memory-level.repository';
-import { REGISTERED_GAMES } from '../games';
-import { loadLevels, parseLoadLevelsArgs } from './load-levels';
+import { SaveLevelInput } from '../../src/application/ports/in/levels.port';
+import { GetLevelUseCase } from '../../src/application/use-cases/get-level.use-case';
+import { GetLevelsUseCase } from '../../src/application/use-cases/get-levels.use-case';
+import { SaveLevelUseCase } from '../../src/application/use-cases/save-level.use-case';
+import { ConfiguredGameCatalog } from '../../src/infrastructure/games/configured-game-catalog';
+import { InMemoryLevelRepository } from '../support/doubles/in-memory-level.repository';
+import { REGISTERED_GAMES } from '../../src/main/games';
+import { loadLevels, parseLoadLevelsArgs } from '../../src/main/levels/load-levels';
 
-describe('loadLevels', () => {
+describe('Loading levels into the API', () => {
   let getLevels: GetLevelsUseCase;
   let useCases: { getLevel: GetLevelUseCase; saveLevel: SaveLevelUseCase };
 
@@ -86,7 +86,7 @@ describe('loadLevels', () => {
   );
 });
 
-describe('parseLoadLevelsArgs', () => {
+describe('Loading levels: the arguments of the command', () => {
   it('should_not_overwrite_when_no_flag_is_given', () => {
     // Arrange
     const args: string[] = [];

@@ -1,6 +1,6 @@
-import { readDatabaseSettings } from './database-settings';
+import { readDatabaseSettings } from '../../src/main/database-settings';
 
-describe('readDatabaseSettings', () => {
+describe('Database settings: which database the environment selects', () => {
   it('should_use_postgres_when_database_url_is_set', () => {
     // Arrange
     const env = { DATABASE_URL: 'postgres://app@db:5432/hexablock', PGLITE_DATA_DIR: './ignored' };

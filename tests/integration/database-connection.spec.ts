@@ -9,7 +9,7 @@ import { levelDefinitions, users } from '../../src/infrastructure/persistence/sc
 // not speed, so the limit leaves room for that contention instead of failing at random.
 jest.setTimeout(120_000);
 
-describe('connectDatabase', () => {
+describe('Database connection: PGlite or PostgreSQL', () => {
   let dataDir: string;
 
   beforeEach(async () => {
@@ -66,7 +66,7 @@ describe('connectDatabase', () => {
   });
 });
 
-describe('migrateDatabase', () => {
+describe('Database migrations', () => {
   let dataDir: string;
 
   beforeEach(async () => {

@@ -1,7 +1,7 @@
 import { JwtService } from '@nestjs/jwt';
-import { JwtTokenService } from './jwt-token-service';
+import { JwtTokenService } from '../../src/infrastructure/security/jwt-token-service';
 
-describe('JwtTokenService', () => {
+describe('Access tokens: issued and verified as JWT', () => {
   const secret = 'test-secret-that-is-long-enough-for-hs256';
   const claims = { userId: 'user-1', username: 'hexa', role: 'player' as const };
   const verifier = new JwtService({ secret });
