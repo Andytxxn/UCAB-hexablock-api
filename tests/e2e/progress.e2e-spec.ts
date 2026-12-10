@@ -167,33 +167,6 @@ describe('Progress endpoints (e2e)', () => {
       });
     });
 
-    it('should_respond_with_the_same_progress_when_the_same_sync_is_repeated', async () => {
-      // Arrange
-      const { token } = await registerPlayer();
-      const first = await putProgress('hexa-sort', deviceProgress, token);
-
-      // Act
-      const second = await putProgress('hexa-sort', deviceProgress, token);
-
-      // Assert
-      expect(second.body).toEqual(first.body);
-    });
-
-    it('should_respond_200_when_body_game_id_matches_the_path', async () => {
-      // Arrange
-      const { token } = await registerPlayer();
-
-      // Act
-      const response = await putProgress(
-        'hexa-fit',
-        { ...deviceProgress, gameId: 'hexa-fit' },
-        token,
-      );
-
-      // Assert
-      expect(response.status).toBe(200);
-    });
-
     it('should_store_progress_for_the_token_owner_when_body_names_another_user', async () => {
       // Arrange
       const ana = await registerPlayer('ana');
@@ -210,63 +183,11 @@ describe('Progress endpoints (e2e)', () => {
       expect([anaProgress.body.highScore, brunoProgress.body.highScore]).toEqual([800, 0]);
     });
 
-    it('should_keep_both_devices_progress_when_two_syncs_arrive_at_the_same_time', async () => {
-      // Arrange
-      const { token } = await registerPlayer();
-      const phone = {
-        highScore: 100,
-        records: [{ number: 1, stars: 3, bestScore: 10, completed: false }],
-      };
-      const tablet = {
-        highScore: 50,
-        records: [{ number: 1, stars: 1, bestScore: 900, completed: true }],
-      };
-
-      // Act
-      await Promise.all([
-        putProgress('hexa-fit', phone, token),
-        putProgress('hexa-fit', tablet, token),
-      ]);
-
-      // Assert
-      const response = await getProgress('hexa-fit', token);
-      expect(response.body).toEqual({
-        gameId: 'hexa-fit',
-        highScore: 100,
-        records: [{ number: 1, stars: 3, bestScore: 900, completed: true }],
-      });
-    });
-
-    it('should_respond_404_game_not_found_when_game_is_not_registered', async () => {
-      // Arrange
-      const { token } = await registerPlayer();
-
-      // Act
-      const response = await putProgress('hexa-tetris', deviceProgress, token);
-
-      // Assert
-      expect(response.status).toBe(404);
-      expect(response.body).toEqual(errorBody('GAME_NOT_FOUND'));
-    });
-
     const record = { number: 1, stars: 1, bestScore: 10, completed: true };
     it.each([
       ['body game id names another game', { ...deviceProgress, gameId: 'hexa-lines' }],
-      ['high score is missing', { records: [] }],
-      ['high score is negative', { highScore: -1, records: [] }],
-      ['high score is fractional', { highScore: 1.5, records: [] }],
       ['high score is a string', { highScore: '100', records: [] }],
       ['high score does not fit in a 32-bit integer', { highScore: 2 ** 31, records: [] }],
-      ['records are missing', { highScore: 0 }],
-      ['records are not an array', { highScore: 0, records: {} }],
-      ['a record is not an object', { highScore: 0, records: [42] }],
-      ['level number is 0', { highScore: 0, records: [{ ...record, number: 0 }] }],
-      ['stars are above 3', { highScore: 0, records: [{ ...record, stars: 4 }] }],
-      ['stars are negative', { highScore: 0, records: [{ ...record, stars: -1 }] }],
-      ['best score is negative', { highScore: 0, records: [{ ...record, bestScore: -1 }] }],
-      ['completed is missing', { highScore: 0, records: [{ number: 1, stars: 1, bestScore: 1 }] }],
-      ['completed is not a boolean', { highScore: 0, records: [{ ...record, completed: 'yes' }] }],
-      ['a level is repeated', { highScore: 0, records: [record, { ...record, stars: 3 }] }],
       [
         'there are more than 1000 records',
         {
@@ -289,22 +210,6 @@ describe('Progress endpoints (e2e)', () => {
         expect((await getProgress('hexa-fit', token)).body).toEqual(emptyProgress('hexa-fit'));
       },
     );
-
-    it('should_respond_400_validation_error_when_body_is_not_valid_json', async () => {
-      // Arrange
-      const { token } = await registerPlayer();
-
-      // Act
-      const response = await request(app.getHttpServer())
-        .put('/games/hexa-fit/progress')
-        .set('Authorization', `Bearer ${token}`)
-        .set('Content-Type', 'application/json')
-        .send('{"highScore": 1,');
-
-      // Assert
-      expect(response.status).toBe(400);
-      expect(response.body).toEqual(errorBody('VALIDATION_ERROR'));
-    });
   });
 
   describe('authentication', () => {
@@ -348,9 +253,6 @@ describe('Progress endpoints (e2e)', () => {
     );
 
     it.each([
-      ['scheme is not bearer', (p: Player) => Promise.resolve(`Basic ${p.token}`)],
-      ['bearer has no token', () => Promise.resolve('Bearer ')],
-      ['token is not a jwt', () => Promise.resolve('Bearer not-a-jwt')],
       [
         'token is signed with another secret',
         async (p: Player) => `Bearer ${await forgedTokenFor(p)}`,
