@@ -132,8 +132,13 @@ These do not go through a Testing API: what they specify is the adapter itself.
   repository or over HTTP. An end-to-end test is for what only a request can prove: that the endpoint is
   wired, who may call it, how an error becomes a response, what the request validation refuses before a use
   case runs, and that data is kept apart by game. One or two rows per rule in an `it.each` are enough.
-- **Contract**: the provider side of the Pact contract published by the game client. Not written yet
-  (`docs/TEST_PLAN.md`, section 5).
+- **Contract** (`tests/contract/game-client.pact.spec.ts`): the provider side of the Pact contract with the
+  game client. Pact replays every interaction of `tests/contract/pacts/hexablock-game-hexablock-api.json`,
+  a copy of the file the game generates, against the real app listening on a local port over PGlite. Before
+  each interaction the database is emptied and the states it names are set up through the API itself; a
+  request that carries the example token of the contract gets the token of the player the state signed in.
+  It is one Jest test for the whole file. When the game changes a call, copy its pact file again; a new
+  provider state needs a handler in this suite (`docs/TEST_PLAN.md`, section 5).
 - **Architecture** (`tests/architecture/`): they scan the source files. `dependency-rule.spec.ts` fails when
   an import points outward or an inner ring imports a framework. `test-separation.spec.ts` fails when a test
   file is under `src/`, when production code imports `tests/`, or when a unit test imports anything but its
@@ -153,6 +158,7 @@ tests/
 │   └── application/     # the use cases by business area, and the aspects
 ├── integration/         # real adapters over PGlite in memory, security, level files, settings
 ├── e2e/                 # the HTTP endpoints of the real app, with supertest
+├── contract/            # provider verification of the game client's pact, and the pact file
 ├── architecture/        # dependency rule, test separation
 └── support/             # not tests
     ├── api/             #   Testing APIs

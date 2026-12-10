@@ -148,6 +148,7 @@ test architecture as the game client.
 | `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 59 |
 | `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | 14 | 76 |
 | `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | 7 | 48 |
+| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | 1 | 1 |
 | `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
 
 A unit test is the specification of one business rule and has three levels:
@@ -186,8 +187,13 @@ integration and end-to-end suites call the real adapters directly. `tests/archit
 an import points outward, if a test is added under `src/`, or if a unit test stops going through its
 Testing API.
 
-The provider side of the Pact contract published by the game client is not written yet
-(`docs/TEST_PLAN.md`, section 5).
+**Contract** (TST-09). `tests/contract/game-client.pact.spec.ts` is the provider side of the
+[Pact](https://docs.pact.io/) contract with the game client. The game generates one interaction per call it
+makes (14: register, log in, sync progress, leaderboard, levels); its pact file is copied to
+`tests/contract/pacts/`. The suite boots the real app on a local port over in-memory PGlite and lets Pact
+replay every request and check each answer against what the game relies on, setting up the state each
+interaction names through the API itself. It runs with `npm test`, so a change that breaks what the game
+expects fails CI. When the game changes a call, copy its regenerated pact file here again.
 
 ## API
 

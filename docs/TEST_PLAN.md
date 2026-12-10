@@ -18,7 +18,7 @@ ticked test is implemented.
 | 2. Unit, application | 5 | 59 | Rewritten behind Testing APIs |
 | 3. Integration | 14 | 76 | Moved under `tests/`, named after what they cover and trimmed |
 | 4. End-to-end | 7 | 48 | Trimmed to what only HTTP can prove |
-| 5. Contract | 0 | 0 | Not written yet |
+| 5. Contract | 1 | 1 | New: the 14 interactions of the game client, replayed in one test |
 | 6. Architecture | 2 | 14 | New |
 
 An `it.each` counts as one test. Implemented on 2026-12-09: the 9 unit suites replaced the 22 spec files
@@ -238,19 +238,34 @@ kept apart by game. The rules a unit suite already states are not repeated over 
 
 ## 5. Contract
 
-Not written yet. The game client publishes `pacts/hexablock-game-hexablock-api.json` (14 interactions,
-`UCAB-hexablock-game`, `tests/contract/api.pact.test.ts`); this repository has to verify it against the real
-app, with a handler for each provider state:
+`tests/contract/game-client.pact.spec.ts` · provider side of the Pact contract with the game client (TST-09).
+The game publishes one interaction per call it makes (`UCAB-hexablock-game`,
+`tests/contract/api.pact.test.ts`); its pact file is copied to `tests/contract/pacts/`. Pact replays every
+request against the real app, listening on a local port over PGlite in memory, and checks each answer
+against what the game relies on. It is one Jest test, because Pact verifies the whole file in one run.
 
-- [ ] `no account uses the email ana@example.com or the username ana`
-- [ ] `an account with the email ana@example.com exists`
-- [ ] `an account with the email ana@example.com and the password "correct horse battery" exists`
-- [ ] `the player is signed in`
-- [ ] `hexa-lines has ranked players`
-- [ ] `level 1 of hexa-fit has ranked players`
-- [ ] `hexa-fit has levels`
-- [ ] `hexa-sort has levels`
-- [ ] `hexa-sort has no levels yet`
+- [x] `should_answer_as_the_game_client_expects_when_every_interaction_of_its_contract_is_replayed`
+
+The 14 interactions it replays: register (the account is created, a field breaks its rules, the email is
+already registered), log in (right, rejected), sync progress (an endless game, a level game, no session),
+leaderboard (of a game, of a level) and levels (Hexa Fit, Hexa Sort, a game with none yet, an unknown game).
+
+Before each interaction the database is emptied; then the states it names are set up through the API
+itself:
+
+| Provider state | How it is set up |
+| --- | --- |
+| `no account uses the email ana@example.com or the username ana` | Nothing: the database is empty |
+| `an account with the email ana@example.com exists` | `POST /auth/register` |
+| `an account with the email ana@example.com and the password "correct horse battery" exists` | `POST /auth/register` |
+| `the player is signed in` | Registers the player; every request that carries a token gets this player's |
+| `hexa-lines has ranked players` | Another player registers and syncs a high score |
+| `level 1 of hexa-fit has ranked players` | Another player registers and syncs a record of level 1 |
+| `hexa-fit has levels`, `hexa-sort has levels` | The official level files of `levels/`, loaded with the level loader |
+| `hexa-sort has no levels yet` | Nothing: the database is empty |
+
+**When the game changes a call**, its contract test regenerates the pact file: copy it again to
+`tests/contract/pacts/` and run this suite. A new provider state needs a handler here.
 
 ---
 

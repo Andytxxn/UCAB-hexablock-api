@@ -65,6 +65,10 @@ The client lives in the sibling repository `UCAB-hexablock-game`.
 - **Where tests live.** Everything about testing is under `tests/`: `unit/{domain,application}/`,
   `integration/`, `e2e/`, `architecture/` and `support/{api,mothers,doubles}/`. `src/` holds no test file
   and none may be added there: Jest looks only in `tests/`.
+- **Contract** (`tests/contract/game-client.pact.spec.ts`): Pact replays the game client's pact file
+  (`tests/contract/pacts/`, a copy of the one `UCAB-hexablock-game` generates) against the real app. A change
+  to a status code, an error code or a response field the game reads fails it. When the game changes a
+  call, copy its pact file again and add a handler for any new provider state.
 - **Integration and end-to-end suites** call the real adapters directly (they import production code and use
   `expect`), with fakes only for what is outside the API. Names and AAA apply to them too.
 - **`tests/architecture/` enforces this**: it fails on an import that points outward, on a test file under
