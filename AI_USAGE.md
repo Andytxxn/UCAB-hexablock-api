@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification |
 
 ## Usage Log
 
@@ -128,6 +128,24 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: Reviewed the plan before any code and chose: a production migration CLI with drizzle-orm's migrator plus `npm prune --omit=dev` (instead of keeping drizzle-kit at runtime), leaving `CORS_ORIGINS` out of the Blueprint, and a liveness-only `/health` that does not query the database.
 
+### Entry 007 — Clean testing architecture and rewrite of the test suite
+
+- **Dates:** 2026-12-09 → 2026-12-09 · **Authors:** Matias Leon · **Branches / PRs:** `refactor/test-doubles-folder`, `test/domain-suites`, `test/application-suites`, `test/integration-suites`, `test/architecture-suites`, `test/trim-redundant-tests`, `test/contract-verification`, `docs/testing-architecture`
+- **Task:** Bring the tests of the API to the test architecture already used in the game client (a Testing API and Object Mothers, tests kept in `tests/` apart from the code), keep fewer tests with none redundant, and write the provider side of the Pact contract with the game (SPEC section 8).
+- **Tool:** Claude Code — Claude Fable 5.2
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-12-09: do in the API what was done in the game: rewrite the tests and move them all to a separate test folder, following the same test architecture.
+  - 2026-12-09: there are too many tests, more than the game has: remove the redundant and the least important ones.
+  - 2026-12-09: write the verification of the Pact contract.
+  - 2026-12-09: open several granular pull requests that can be merged into `develop` one by one.
+- **Result obtained:**
+  - 9 unit suites behind Testing APIs (4 of the domain, 5 of the application) with 3 Object Mothers, replacing the 22 spec files next to the code; the specs of `src/infrastructure/` and `src/main/` moved to `tests/integration/`, with every suite named after what it covers; the test doubles in `tests/support/doubles/`; two architecture suites (dependency rule, test separation); Jest looking only in `tests/`; `docs/TESTING.md` and `docs/TEST_PLAN.md`. The AI broke 42 rules of the domain and the application one at a time to see the unit suites fail: 40 were caught and 2 are equivalent.
+  - From 429 test runs to 307: the rules of the domain repeated over HTTP, the table and index suites, most of the OpenAPI document checks, two argument parsers and the extra rows of the `it.each` tables were removed; each rule is now stated once, at the lowest level that can prove it.
+  - `tests/contract/game-client.pact.spec.ts`: Pact replays the 14 interactions of the game's pact file against the real app over in-memory PGlite, with a handler per provider state. Breaking the provider in 6 ways failed the verification each time.
+  - 8 stacked branches, one pull request each, to be merged in order.
+- **Team modifications:**
+  - Matias Leon: Asked for the same test architecture as the game client instead of a new design. Reviewed the first result, judged that the API could not have more tests than the game, and had the redundant and least important ones removed. Then asked for the provider verification of the contract, and for the work to be split into several small pull requests that merge into `develop` one by one.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -140,4 +158,5 @@ _To be completed before the final release._
   - 2026-11-29: the first draft of `rankScores` copied the rank of the previous entry from the unranked list, so a third tied player would have got an invalid rank. The AI found it reviewing its own code before running the tests, rewrote the function and changed the tie test to three tied players so the case is covered.
   - 2026-11-29: in the levels branch the AI wrote the Swagger decorators together with the controller, so the OpenAPI checks (`test(api): check the levels openapi documentation`) were written afterwards and never seen failing, against the TDD rule. It reported the deviation itself.
   - 2026-11-29: the request to fix the flaky database test suggested a 30 s timeout, which that test already had. The AI checked the file before changing it, measured the test under the full suite and chose a limit with real headroom instead.
+  - 2026-12-09: when the AI moved the tests of the API to the new test architecture it kept every existing test and added the new unit suites, so the same rules were tested up to four times (domain, use case, repository, HTTP) and the API ended with more tests than the game client: 429 runs. **Detected** by the team on reading the result, not by the AI. **Fixed** by removing what a lower level already stated, down to 307 runs, and by writing in `docs/TESTING.md` that each rule is stated once, at the lowest level that can prove it.
 - **Team reflection on the impact of AI on productivity and code quality:**

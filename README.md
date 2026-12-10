@@ -138,8 +138,62 @@ npm run test:e2e    # HTTP end-to-end tests with supertest over in-memory PGlite
 npm run lint
 ```
 
-Unit tests sit next to the code (`src/**/*.spec.ts`); `tests/` holds the integration and e2e suites, the
-hand-written fakes of the ports (`tests/fakes/`) and shared test helpers (`tests/support/`).
+Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
+written is in `docs/TESTING.md`, and every suite with its tests is in `docs/TEST_PLAN.md`. It is the same
+test architecture as the game client.
+
+| Folder | What it holds | Suites | Tests |
+| --- | --- | --- | --- |
+| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | 4 | 37 |
+| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 59 |
+| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | 14 | 76 |
+| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | 7 | 48 |
+| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | 1 | 1 |
+| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
+
+A unit test is the specification of one business rule and has three levels:
+
+- the **test** imports only its Testing API: no `expect`, no production code, no fake;
+- the **Testing API** (`tests/support/api/`) has the `given…` / `when…` / `then…` methods, wires the real
+  use case or aggregate once and holds the fakes;
+- the **Object Mother** (`tests/support/mothers/`) gives valid users, progress and levels, built with the
+  real factories.
+
+```ts
+it('should_store_the_merge_when_the_player_already_had_progress', async () => {
+  // Arrange: the backend has more stars on level 1; the device has a better score
+  const progress = new ProgressSyncTestAPI().givenThePlayerHasStored('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 3, bestScore: 100, completed: true }],
+  });
+
+  // Act
+  await progress.whenThePlayerSyncs('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 1, bestScore: 900, completed: true }],
+  });
+
+  // Assert
+  progress.thenTheAnswerIs('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 3, bestScore: 900, completed: true }],
+  });
+});
+```
+
+Each rule is stated once, at the lowest level that can prove it: a rule of the domain is not repeated over
+HTTP. The fakes of the ports are hand-written and live in `tests/support/doubles/` (no mocking library). The
+integration and end-to-end suites call the real adapters directly. `tests/architecture/` fails the build if
+an import points outward, if a test is added under `src/`, or if a unit test stops going through its
+Testing API.
+
+**Contract** (TST-09). `tests/contract/game-client.pact.spec.ts` is the provider side of the
+[Pact](https://docs.pact.io/) contract with the game client. The game generates one interaction per call it
+makes (14: register, log in, sync progress, leaderboard, levels); its pact file is copied to
+`tests/contract/pacts/`. The suite boots the real app on a local port over in-memory PGlite and lets Pact
+replay every request and check each answer against what the game relies on, setting up the state each
+interaction names through the API itself. It runs with `npm test`, so a change that breaks what the game
+expects fails CI. When the game changes a call, copy its regenerated pact file here again.
 
 ## API
 
