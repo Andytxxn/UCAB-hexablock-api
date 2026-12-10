@@ -22,7 +22,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:prod": "node dist/main/cli/migrate.js",
     "db:levels": "node dist/main/cli/load-levels.js",
-    "user:set-role":"ts-node --transpile-only src/main/cli/set-role.ts",
+    "user:set-role": "ts-node --transpile-only src/main/cli/set-role.ts",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./tests/e2e/jest-e2e.json"
   },
   "dependencies": {
@@ -45,6 +45,7 @@
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
+    "@pact-foundation/pact": "^17.1.4",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
