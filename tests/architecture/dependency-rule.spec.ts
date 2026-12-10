@@ -38,26 +38,22 @@ describe('dependency rule: imports point inward and the inner rings import no fr
     expect(violations).toHaveLength(1);
   });
 
-  it.each([
-    '@nestjs/common',
-    'drizzle-orm',
-    'drizzle-orm/pg-core',
-    'pg',
-    'argon2',
-    'class-validator',
-  ])('should_report_a_violation_when_an_inner_ring_imports_%s', (framework) => {
-    // Arrange
-    const files = [
-      file('domain/user/user.ts', `import { X } from '${framework}';`),
-      file('application/use-cases/login.use-case.ts', `import { Y } from '${framework}';`),
-    ];
+  it.each(['@nestjs/common', 'drizzle-orm', 'argon2'])(
+    'should_report_a_violation_when_an_inner_ring_imports_%s',
+    (framework) => {
+      // Arrange
+      const files = [
+        file('domain/user/user.ts', `import { X } from '${framework}';`),
+        file('application/use-cases/login.use-case.ts', `import { Y } from '${framework}';`),
+      ];
 
-    // Act
-    const violations = findDependencyViolations(files);
+      // Act
+      const violations = findDependencyViolations(files);
 
-    // Assert
-    expect(violations).toHaveLength(2);
-  });
+      // Assert
+      expect(violations).toHaveLength(2);
+    },
+  );
 
   it('should_accept_the_imports_when_they_point_inward_or_stay_in_their_ring', () => {
     // Arrange

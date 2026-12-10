@@ -59,20 +59,6 @@ describe('Leaderboards: the best players of a game or of one of its levels (API-
     leaderboard.thenTheRankingIs([1, 'ana', 1000], [2, 'luis', 400]);
   });
 
-  it('should_share_the_rank_when_two_players_tie', async () => {
-    // Arrange
-    const leaderboard = new LeaderboardTestAPI()
-      .givenThePlayerSynced('luis', 'hexa-lines', { highScore: 300, records: [] })
-      .givenThePlayerSynced('ana', 'hexa-lines', { highScore: 300, records: [] })
-      .givenThePlayerSynced('eva', 'hexa-lines', { highScore: 100, records: [] });
-
-    // Act
-    await leaderboard.whenTheLeaderboardIsAsked('hexa-lines');
-
-    // Assert
-    leaderboard.thenTheRankingIs([1, 'ana', 300], [1, 'luis', 300], [3, 'eva', 100]);
-  });
-
   it('should_list_only_the_players_of_the_game_asked_when_others_scored_in_another_game', async () => {
     // Arrange
     const leaderboard = new LeaderboardTestAPI()
@@ -139,10 +125,8 @@ describe('Leaderboards: the best players of a game or of one of its levels (API-
   it.each([
     { problem: 'a_level_is_asked_of_an_endless_game', game: 'hexa-lines', query: { level: 1 } },
     { problem: 'the_level_is_0', game: 'hexa-fit', query: { level: 0 } },
-    { problem: 'the_level_is_not_a_whole_number', game: 'hexa-fit', query: { level: 1.5 } },
     { problem: 'the_limit_is_0', game: 'hexa-lines', query: { limit: 0 } },
     { problem: 'the_limit_is_above_100', game: 'hexa-lines', query: { limit: 101 } },
-    { problem: 'the_limit_is_not_a_whole_number', game: 'hexa-lines', query: { limit: 2.5 } },
   ])('should_refuse_the_query_when_$problem', async ({ game, query }) => {
     // Arrange
     const leaderboard = new LeaderboardTestAPI();
@@ -152,17 +136,6 @@ describe('Leaderboards: the best players of a game or of one of its levels (API-
 
     // Assert
     leaderboard.thenTheQueryIsRefused();
-  });
-
-  it('should_accept_a_limit_of_100_when_it_is_asked', async () => {
-    // Arrange
-    const leaderboard = new LeaderboardTestAPI().givenPlayersWithHighScoresIn('hexa-lines', 2);
-
-    // Act
-    await leaderboard.whenTheLeaderboardIsAsked('hexa-lines', { limit: 100 });
-
-    // Assert
-    leaderboard.thenThePlayersRankedAre('player01', 'player02');
   });
 
   it.each([

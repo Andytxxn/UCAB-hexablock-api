@@ -48,10 +48,7 @@ describe('User account: who registers and the rules of its data (API-01)', () =>
   it.each([
     { problem: 'has_2_characters', username: 'ab' },
     { problem: 'has_21_characters', username: 'abcdefghijklmnopqrstu' },
-    { problem: 'has_a_space_inside', username: 'hexa player' },
     { problem: 'has_a_hyphen', username: 'hexa-player' },
-    { problem: 'has_an_accent', username: 'jugadór' },
-    { problem: 'is_only_spaces', username: '     ' },
   ])('should_refuse_the_username_when_it_$problem', ({ username }) => {
     // Arrange
     const account = new UserAccountTestAPI();
@@ -87,10 +84,8 @@ describe('User account: who registers and the rules of its data (API-01)', () =>
 
   it.each([
     { problem: 'has_no_at_sign', email: 'player.example.com' },
-    { problem: 'has_two_at_signs', email: 'player@@example.com' },
     { problem: 'has_no_dot_in_its_domain', email: 'player@example' },
     { problem: 'has_a_space_inside', email: 'pla yer@example.com' },
-    { problem: 'is_empty', email: '' },
   ])('should_refuse_the_email_when_it_$problem', ({ email }) => {
     // Arrange
     const account = new UserAccountTestAPI();

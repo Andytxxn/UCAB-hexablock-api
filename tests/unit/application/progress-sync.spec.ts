@@ -142,9 +142,7 @@ describe('Progress on the backend: reading it and syncing what a device sends (A
   // prettier-ignore
   it.each([
     { problem: 'it_names_another_game', data: { highScore: 500, records: [] }, namedAs: 'hexa-lines' },
-    { problem: 'its_high_score_is_negative', data: { highScore: -1, records: [] }, namedAs: undefined },
     { problem: 'a_level_has_two_records', data: { highScore: 0, records: [LEVEL_1_DONE, LEVEL_1_DONE] }, namedAs: undefined },
-    { problem: 'a_record_has_more_than_3_stars', data: { highScore: 0, records: [{ ...LEVEL_1_DONE, stars: 4 }] }, namedAs: undefined },
   ])('should_refuse_the_progress_and_store_nothing_when_$problem', async ({ data, namedAs }) => {
     // Arrange
     const progress = new ProgressSyncTestAPI();

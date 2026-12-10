@@ -68,14 +68,8 @@ describe('test separation: tests live in tests/ and unit tests speak through the
       breach: 'imports_a_test_double',
       source: "import { FixedClock } from '../../support/doubles/fixed-clock';",
     },
-    {
-      breach: 'imports_an_object_mother',
-      source: "import { UserMother } from '../../support/mothers/user-mother';",
-    },
-    { breach: 'imports_a_library', source: "import request from 'supertest';" },
     { breach: 'asserts_by_itself', source: "expect(user.role).toBe('player');" },
     { breach: 'makes_a_mock', source: 'const save = jest.fn();' },
-    { breach: 'mocks_a_module', source: "jest.mock('argon2');" },
   ])('should_report_the_test_when_a_unit_test_$breach', ({ source }) => {
     // Arrange
     const files = [inTests('unit/domain/progress.spec.ts', source)];

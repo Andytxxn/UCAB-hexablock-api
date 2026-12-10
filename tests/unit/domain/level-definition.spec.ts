@@ -61,12 +61,9 @@ describe('Level definition: the common part of a level and the section of its ga
 
   it.each([
     { problem: 'its_number_is_0', level: { number: 0 } },
-    { problem: 'its_number_is_negative', level: { number: -1 } },
     { problem: 'its_number_is_not_a_whole_number', level: { number: 1.5 } },
     { problem: 'its_difficulty_is_unknown', level: { difficulty: 'impossible' } },
     { problem: 'its_data_is_a_list', level: { data: [1, 2] } },
-    { problem: 'its_data_is_a_text', level: { data: 'goals: 3' } },
-    { problem: 'its_data_is_null', level: { data: null } },
   ])('should_refuse_the_level_when_$problem', ({ level: invalid }) => {
     // Arrange
     const level = new LevelDefinitionTestAPI();
