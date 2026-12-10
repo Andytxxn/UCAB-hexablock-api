@@ -138,8 +138,55 @@ npm run test:e2e    # HTTP end-to-end tests with supertest over in-memory PGlite
 npm run lint
 ```
 
-Unit tests sit next to the code (`src/**/*.spec.ts`); `tests/` holds the integration and e2e suites, the
-hand-written fakes of the ports (`tests/fakes/`) and shared test helpers (`tests/support/`).
+Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
+written is in `docs/TESTING.md`, and every suite with its tests is in `docs/TEST_PLAN.md`. It is the same
+test architecture as the game client.
+
+| Folder | What it holds | Suites | Tests |
+| --- | --- | --- | --- |
+| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | 4 | 37 |
+| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 62 |
+| `tests/integration/` | The real adapters: repositories and tables over in-memory PGlite, password hashing, access tokens, level files, settings | 21 | 100 |
+| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest | 9 | 76 |
+| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
+
+A unit test is the specification of one business rule and has three levels:
+
+- the **test** imports only its Testing API: no `expect`, no production code, no fake;
+- the **Testing API** (`tests/support/api/`) has the `given…` / `when…` / `then…` methods, wires the real
+  use case or aggregate once and holds the fakes;
+- the **Object Mother** (`tests/support/mothers/`) gives valid users, progress and levels, built with the
+  real factories.
+
+```ts
+it('should_store_the_merge_when_the_player_already_had_progress', async () => {
+  // Arrange: the backend has more stars on level 1; the device has a better score
+  const progress = new ProgressSyncTestAPI().givenThePlayerHasStored('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 3, bestScore: 100, completed: true }],
+  });
+
+  // Act
+  await progress.whenThePlayerSyncs('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 1, bestScore: 900, completed: true }],
+  });
+
+  // Assert
+  progress.thenTheAnswerIs('hexa-fit', {
+    highScore: 0,
+    records: [{ number: 1, stars: 3, bestScore: 900, completed: true }],
+  });
+});
+```
+
+The fakes of the ports are hand-written and live in `tests/support/doubles/` (no mocking library). The
+integration and end-to-end suites call the real adapters directly. `tests/architecture/` fails the build if
+an import points outward, if a test is added under `src/`, or if a unit test stops going through its
+Testing API.
+
+The provider side of the Pact contract published by the game client is not written yet
+(`docs/TEST_PLAN.md`, section 5).
 
 ## API
 

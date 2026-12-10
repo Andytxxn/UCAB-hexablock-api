@@ -52,6 +52,25 @@ The client lives in the sibling repository `UCAB-hexablock-game`.
 - **Test doubles only at the boundaries** (ports: repositories, network, clock, random generator with a fixed
   seed). Prefer hand-written fakes over mocking libraries; never mock the unit under test or value objects.
 - Tests are deterministic and independent: no real network, no shared mutable state, no order dependence.
+- **Three levels** for the unit tests (`docs/TESTING.md`, read it before writing a test; `docs/TEST_PLAN.md`
+  lists every suite and test):
+  - the **test** imports only its Testing API (`tests/support/api/…`): no `expect`, no `new` of production
+    code, no fake, no `beforeEach`; one `when…`, expected values as literals, words of the product;
+  - the **Testing API** (one per business area) has the `given…` / `when…` / `then…` methods, wires the real
+    use case or aggregate once and holds the fakes; `expect` appears only in `then…`;
+  - the **Object Mother** (`tests/support/mothers/`) returns valid domain objects built with the real
+    factories, and no unit test uses it directly.
+- **One suite per aggregate or business area, one file per suite**, named after it
+  (`progress-sync.spec.ts`), never after a class. Value objects get no suite of their own.
+- **Where tests live.** Everything about testing is under `tests/`: `unit/{domain,application}/`,
+  `integration/`, `e2e/`, `architecture/` and `support/{api,mothers,doubles}/`. `src/` holds no test file
+  and none may be added there: Jest looks only in `tests/`.
+- **Integration and end-to-end suites** call the real adapters directly (they import production code and use
+  `expect`), with fakes only for what is outside the API. Names and AAA apply to them too.
+- **`tests/architecture/` enforces this**: it fails on an import that points outward, on a test file under
+  `src/`, on production code that imports `tests/`, and on a unit test that imports anything but its Testing
+  API or uses `expect`, `jest.fn` or `jest.mock`.
+- In an `it.each` title, `$variable` is only replaced when it ends the title; elsewhere use `%s` or `%i`.
 - All suites run in CI on every pull request; a red suite blocks the merge.
 
 Required suites:
