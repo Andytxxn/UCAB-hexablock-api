@@ -1,6 +1,6 @@
-import { REGISTERED_GAMES } from './games';
+import { REGISTERED_GAMES } from '../../src/main/games';
 
-describe('REGISTERED_GAMES', () => {
+describe('Registered games: the four variants', () => {
   it('should_register_the_four_variants_when_the_api_starts', () => {
     // Arrange
     const expected = ['hexa-fit', 'hexa-lines', 'hexa-merge', 'hexa-sort'];

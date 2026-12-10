@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readLevelFiles } from './level-files';
+import { readLevelFiles } from '../../src/infrastructure/levels/level-files';
 
-describe('readLevelFiles', () => {
+describe('Level files: reading the level folder', () => {
   let folder: string;
 
   beforeEach(async () => {

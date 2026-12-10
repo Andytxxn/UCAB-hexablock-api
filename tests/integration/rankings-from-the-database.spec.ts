@@ -20,7 +20,7 @@ const level = (gameId: GameId, number: number): ScoreCriterion => ({
 });
 const levelTotal = (gameId: GameId): ScoreCriterion => ({ kind: 'level-total', gameId });
 
-describe('DrizzleLeaderboardQuery', () => {
+describe('Rankings read from the database', () => {
   let database: TestDatabase;
   let progress: DrizzleProgressRepository;
   let query: DrizzleLeaderboardQuery;

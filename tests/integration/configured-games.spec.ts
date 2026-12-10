@@ -1,13 +1,13 @@
-import { toGameId } from '../../domain/progress/game-id';
-import { InvalidGameIdError } from '../../domain/progress/progress-errors';
-import { ConfiguredGameCatalog } from './configured-game-catalog';
+import { toGameId } from '../../src/domain/progress/game-id';
+import { InvalidGameIdError } from '../../src/domain/progress/progress-errors';
+import { ConfiguredGameCatalog } from '../../src/infrastructure/games/configured-game-catalog';
 
 const games = [
   { id: 'hexa-lines', hasLevels: false },
   { id: 'hexa-fit', hasLevels: true },
 ];
 
-describe('ConfiguredGameCatalog', () => {
+describe('Configured games: the catalog the API is started with', () => {
   it.each([
     ['hexa-fit', { id: 'hexa-fit', hasLevels: true }],
     ['hexa-lines', { id: 'hexa-lines', hasLevels: false }],

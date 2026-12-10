@@ -5,8 +5,8 @@ import { ConfiguredGameCatalog } from '../../src/infrastructure/games/configured
 import { DrizzleProgressRepository } from '../../src/infrastructure/persistence/drizzle-progress.repository';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
 import { REGISTERED_GAMES } from '../../src/main/games';
-import { progressView } from '../support/doubles/progress.fixture';
-import { buildUser } from '../support/doubles/user.fixture';
+import { progressView } from '../support/views';
+import { UserMother } from '../support/mothers/user-mother';
 import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const ANA: Actor = { userId: '00000000-0000-4000-8000-000000000001', role: 'player' };
@@ -18,7 +18,7 @@ describe('Progress use cases over the real repositories', () => {
 
   beforeEach(async () => {
     database = await createTestDatabase();
-    await new DrizzleUserRepository(database.db).save(buildUser({ id: ANA.userId }));
+    await new DrizzleUserRepository(database.db).save(UserMother.registered({ id: ANA.userId }));
     const games = new ConfiguredGameCatalog(REGISTERED_GAMES);
     const progress = new DrizzleProgressRepository(database.db);
     sync = new SyncProgressUseCase(games, progress);

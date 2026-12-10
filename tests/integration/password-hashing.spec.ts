@@ -1,6 +1,6 @@
-import { Argon2PasswordHasher } from './argon2-password-hasher';
+import { Argon2PasswordHasher } from '../../src/infrastructure/security/argon2-password-hasher';
 
-describe('Argon2PasswordHasher', () => {
+describe('Password hashing with argon2', () => {
   const hasher = new Argon2PasswordHasher();
 
   it('should_verify_password_when_it_matches_its_hash', async () => {

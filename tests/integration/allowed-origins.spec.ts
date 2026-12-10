@@ -1,6 +1,6 @@
-import { readCorsOrigins } from './cors';
+import { readCorsOrigins } from '../../src/main/cors';
 
-describe('readCorsOrigins', () => {
+describe('Allowed origins: which sites may call the API (CORS)', () => {
   it('should_return_each_origin_trimmed_when_the_variable_lists_several', () => {
     // Arrange
     const env = { CORS_ORIGINS: 'http://localhost:8081, https://hexablock.example ' };

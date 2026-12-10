@@ -3,8 +3,8 @@ import { LevelRecord, LevelRecordProps } from '../../src/domain/progress/level-r
 import { PlayerProgress } from '../../src/domain/progress/player-progress';
 import { DrizzleProgressRepository } from '../../src/infrastructure/persistence/drizzle-progress.repository';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
-import { progressView } from '../support/doubles/progress.fixture';
-import { buildUser } from '../support/doubles/user.fixture';
+import { progressView } from '../support/views';
+import { UserMother } from '../support/mothers/user-mother';
 import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const ANA = '00000000-0000-4000-8000-000000000001';
@@ -17,15 +17,17 @@ const progress = (gameId = FIT, highScore = 0, ...records: LevelRecordProps[]) =
 
 const replaceWith = (next: PlayerProgress) => () => next;
 
-describe('DrizzleProgressRepository', () => {
+describe('Progress stored in the database', () => {
   let database: TestDatabase;
   let repository: DrizzleProgressRepository;
 
   beforeEach(async () => {
     database = await createTestDatabase();
     const users = new DrizzleUserRepository(database.db);
-    await users.save(buildUser({ id: ANA, username: 'ana', email: 'ana@example.com' }));
-    await users.save(buildUser({ id: BRUNO, username: 'bruno', email: 'bruno@example.com' }));
+    await users.save(UserMother.registered({ id: ANA, username: 'ana', email: 'ana@example.com' }));
+    await users.save(
+      UserMother.registered({ id: BRUNO, username: 'bruno', email: 'bruno@example.com' }),
+    );
     repository = new DrizzleProgressRepository(database.db);
   });
 

@@ -1,11 +1,12 @@
 import { toGameId } from '../../src/domain/progress/game-id';
 import { DrizzleLevelRepository } from '../../src/infrastructure/persistence/drizzle-level.repository';
-import { buildLevel, levelView } from '../support/doubles/level.fixture';
+import { LevelMother } from '../support/mothers/level-mother';
+import { levelView } from '../support/views';
 import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const FIT = toGameId('hexa-fit');
 
-describe('DrizzleLevelRepository', () => {
+describe('Levels stored in the database', () => {
   let database: TestDatabase;
   let repository: DrizzleLevelRepository;
 
@@ -20,9 +21,9 @@ describe('DrizzleLevelRepository', () => {
 
   it('should_return_the_levels_of_the_game_sorted_by_number_when_saved_out_of_order', async () => {
     // Arrange
-    await repository.save(buildLevel({ number: 3 }));
-    await repository.save(buildLevel({ gameId: 'hexa-sort', number: 2 }));
-    await repository.save(buildLevel({ number: 1 }));
+    await repository.save(LevelMother.of({ number: 3 }));
+    await repository.save(LevelMother.of({ gameId: 'hexa-sort', number: 2 }));
+    await repository.save(LevelMother.of({ number: 1 }));
 
     // Act
     const levels = await repository.findAll(FIT);
@@ -42,7 +43,7 @@ describe('DrizzleLevelRepository', () => {
       notes: null,
       rotatable: false,
     };
-    await repository.save(buildLevel({ number: 2, difficulty: 'hard', data }));
+    await repository.save(LevelMother.of({ number: 2, difficulty: 'hard', data }));
 
     // Act
     const level = await repository.findByNumber(FIT, 2);
@@ -59,7 +60,7 @@ describe('DrizzleLevelRepository', () => {
 
   it('should_return_null_when_the_game_has_no_level_with_that_number', async () => {
     // Arrange
-    await repository.save(buildLevel({ gameId: 'hexa-sort', number: 1 }));
+    await repository.save(LevelMother.of({ gameId: 'hexa-sort', number: 1 }));
 
     // Act
     const level = await repository.findByNumber(FIT, 1);
@@ -70,7 +71,7 @@ describe('DrizzleLevelRepository', () => {
 
   it('should_report_created_when_the_number_is_new', async () => {
     // Arrange
-    const level = buildLevel({ number: 1 });
+    const level = LevelMother.of({ number: 1 });
 
     // Act
     const outcome = await repository.save(level);
@@ -81,11 +82,11 @@ describe('DrizzleLevelRepository', () => {
 
   it('should_replace_the_level_and_report_replaced_when_the_number_exists', async () => {
     // Arrange
-    await repository.save(buildLevel({ number: 1, difficulty: 'easy', data: { goals: 1 } }));
+    await repository.save(LevelMother.of({ number: 1, difficulty: 'easy', data: { goals: 1 } }));
 
     // Act
     const outcome = await repository.save(
-      buildLevel({ number: 1, difficulty: 'medium', data: { goals: 4 } }),
+      LevelMother.of({ number: 1, difficulty: 'medium', data: { goals: 4 } }),
     );
 
     // Assert
