@@ -1,7 +1,7 @@
-import { FakePasswordHasher } from '../../../tests/fakes/fake-password-hasher';
-import { FakeTokenService } from '../../../tests/fakes/fake-token-service';
-import { InMemoryUserRepository } from '../../../tests/fakes/in-memory-user.repository';
-import { buildUser } from '../../../tests/fakes/user.fixture';
+import { FakePasswordHasher } from '../../../tests/support/doubles/fake-password-hasher';
+import { FakeTokenService } from '../../../tests/support/doubles/fake-token-service';
+import { InMemoryUserRepository } from '../../../tests/support/doubles/in-memory-user.repository';
+import { buildUser } from '../../../tests/support/doubles/user.fixture';
 import { InvalidCredentialsError, InvalidUserDataError } from '../../domain/user/errors';
 import { LoginUseCase } from './login.use-case';
 

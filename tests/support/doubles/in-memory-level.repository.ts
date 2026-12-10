@@ -1,9 +1,9 @@
 import {
   ILevelRepository,
   LevelSaveOutcome,
-} from '../../src/application/ports/out/level-repository.port';
-import { LevelDefinition } from '../../src/domain/levels/level-definition';
-import { GameId } from '../../src/domain/progress/game-id';
+} from '../../../src/application/ports/out/level-repository.port';
+import { LevelDefinition } from '../../../src/domain/levels/level-definition';
+import { GameId } from '../../../src/domain/progress/game-id';
 
 export class InMemoryLevelRepository implements ILevelRepository {
   private readonly levels = new Map<string, LevelDefinition>();

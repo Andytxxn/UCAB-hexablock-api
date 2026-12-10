@@ -3,9 +3,9 @@ import { LevelRecord, LevelRecordProps } from '../../src/domain/progress/level-r
 import { PlayerProgress } from '../../src/domain/progress/player-progress';
 import { DrizzleProgressRepository } from '../../src/infrastructure/persistence/drizzle-progress.repository';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
-import { progressView } from '../fakes/progress.fixture';
-import { buildUser } from '../fakes/user.fixture';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { progressView } from '../support/doubles/progress.fixture';
+import { buildUser } from '../support/doubles/user.fixture';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const ANA = '00000000-0000-4000-8000-000000000001';
 const BRUNO = '00000000-0000-4000-8000-000000000002';

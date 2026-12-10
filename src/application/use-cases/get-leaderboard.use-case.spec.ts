@@ -1,5 +1,5 @@
-import { FakeGameCatalog } from '../../../tests/fakes/fake-game-catalog';
-import { InMemoryLeaderboardQuery } from '../../../tests/fakes/in-memory-leaderboard.query';
+import { FakeGameCatalog } from '../../../tests/support/doubles/fake-game-catalog';
+import { InMemoryLeaderboardQuery } from '../../../tests/support/doubles/in-memory-leaderboard.query';
 import { InvalidLeaderboardQueryError } from '../../domain/leaderboard/leaderboard-errors';
 import { toGameId } from '../../domain/progress/game-id';
 import { LevelRecord } from '../../domain/progress/level-record';

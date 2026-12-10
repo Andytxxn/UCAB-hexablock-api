@@ -1,7 +1,7 @@
 import { Email } from '../../domain/user/email';
 import { InvalidUserDataError, UserNotFoundError } from '../../domain/user/errors';
-import { InMemoryUserRepository } from '../../../tests/fakes/in-memory-user.repository';
-import { buildUser } from '../../../tests/fakes/user.fixture';
+import { InMemoryUserRepository } from '../../../tests/support/doubles/in-memory-user.repository';
+import { buildUser } from '../../../tests/support/doubles/user.fixture';
 import { ChangeUserRoleUseCase } from './change-user-role.use-case';
 
 const ANA = 'ana@example.com';

@@ -1,4 +1,4 @@
-import { IPasswordHasher } from '../../src/application/ports/out/password-hasher.port';
+import { IPasswordHasher } from '../../../src/application/ports/out/password-hasher.port';
 
 /** Reversible on purpose: fast and predictable. Never use outside tests. */
 export class FakePasswordHasher implements IPasswordHasher {

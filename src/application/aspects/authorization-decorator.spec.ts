@@ -1,5 +1,5 @@
-import { FakeTokenVerifier } from '../../../tests/fakes/fake-token-verifier';
-import { EchoUseCase, StubUseCase } from '../../../tests/fakes/stub-use-case';
+import { FakeTokenVerifier } from '../../../tests/support/doubles/fake-token-verifier';
+import { EchoUseCase, StubUseCase } from '../../../tests/support/doubles/stub-use-case';
 import { ActorRequest } from '../ports/in/actor';
 import { AuthorizationDecorator } from './authorization-decorator';
 import { NotAuthenticatedError } from './not-authenticated-error';

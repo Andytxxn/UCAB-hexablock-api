@@ -1,7 +1,7 @@
 import { GameNotFoundError } from '../../domain/progress/progress-errors';
-import { FakeGameCatalog } from '../../../tests/fakes/fake-game-catalog';
-import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level.repository';
-import { buildLevel } from '../../../tests/fakes/level.fixture';
+import { FakeGameCatalog } from '../../../tests/support/doubles/fake-game-catalog';
+import { InMemoryLevelRepository } from '../../../tests/support/doubles/in-memory-level.repository';
+import { buildLevel } from '../../../tests/support/doubles/level.fixture';
 import { GetLevelsUseCase } from './get-levels.use-case';
 
 describe('GetLevelsUseCase', () => {

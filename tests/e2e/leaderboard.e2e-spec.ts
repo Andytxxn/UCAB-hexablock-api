@@ -4,9 +4,9 @@ import { App } from 'supertest/types';
 import { REGISTERED_GAMES } from '../../src/main/games';
 import { LEADERBOARD_CACHE_TTL_MS } from '../../src/main/leaderboard.module';
 import { CLOCK } from '../../src/main/tokens';
-import { ManualClock } from '../fakes/manual-clock';
+import { ManualClock } from '../support/doubles/manual-clock';
 import { startTestApp } from '../support/test-app';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 // Booting Nest, hashing with real argon2 and migrating PGlite add up to a few seconds per test.
 jest.setTimeout(60_000);

@@ -1,5 +1,5 @@
-import { IGameCatalog, RegisteredGame } from '../../src/application/ports/out/game-catalog.port';
-import { GameId } from '../../src/domain/progress/game-id';
+import { IGameCatalog, RegisteredGame } from '../../../src/application/ports/out/game-catalog.port';
+import { GameId } from '../../../src/domain/progress/game-id';
 
 /** Level-based ids, as in the real configuration; any other registered id is endless. */
 const LEVEL_BASED = new Set(['hexa-fit', 'hexa-sort']);

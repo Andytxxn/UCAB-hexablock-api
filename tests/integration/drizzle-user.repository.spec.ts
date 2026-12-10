@@ -5,11 +5,11 @@ import { Email } from '../../src/domain/user/email';
 import { EmailAlreadyTakenError, UsernameAlreadyTakenError } from '../../src/domain/user/errors';
 import { Username } from '../../src/domain/user/username';
 import { DrizzleUserRepository } from '../../src/infrastructure/persistence/drizzle-user.repository';
-import { FakePasswordHasher } from '../fakes/fake-password-hasher';
-import { FakeTokenService } from '../fakes/fake-token-service';
-import { FixedClock } from '../fakes/fixed-clock';
-import { buildUser } from '../fakes/user.fixture';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { FakePasswordHasher } from '../support/doubles/fake-password-hasher';
+import { FakeTokenService } from '../support/doubles/fake-token-service';
+import { FixedClock } from '../support/doubles/fixed-clock';
+import { buildUser } from '../support/doubles/user.fixture';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const ID_1 = '00000000-0000-4000-8000-000000000001';
 const ID_2 = '00000000-0000-4000-8000-000000000002';

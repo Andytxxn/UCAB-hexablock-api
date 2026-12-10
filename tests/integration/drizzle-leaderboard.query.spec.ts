@@ -5,7 +5,7 @@ import { PlayerProgress } from '../../src/domain/progress/player-progress';
 import { DrizzleLeaderboardQuery } from '../../src/infrastructure/persistence/drizzle-leaderboard.query';
 import { DrizzleProgressRepository } from '../../src/infrastructure/persistence/drizzle-progress.repository';
 import { users } from '../../src/infrastructure/persistence/schema';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 const LINES = toGameId('hexa-lines');
 const MERGE = toGameId('hexa-merge');

@@ -1,4 +1,4 @@
-import { EchoUseCase, StubUseCase } from '../../../tests/fakes/stub-use-case';
+import { EchoUseCase, StubUseCase } from '../../../tests/support/doubles/stub-use-case';
 import { Actor } from '../ports/in/actor';
 import { ForbiddenError } from './forbidden-error';
 import { RequireRoleDecorator } from './require-role-decorator';

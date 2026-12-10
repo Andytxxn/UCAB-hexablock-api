@@ -7,7 +7,7 @@ import { readLevelFiles } from '../../src/infrastructure/levels/level-files';
 import { DrizzleLevelRepository } from '../../src/infrastructure/persistence/drizzle-level.repository';
 import { REGISTERED_GAMES } from '../../src/main/games';
 import { loadLevels, OFFICIAL_LEVELS_FOLDER } from '../../src/main/levels/load-levels';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 // Each test boots an in-memory PGlite and stores the 25 levels one by one. That takes ~1 s alone, but
 // went over Jest's 5 s default while every worker of the full suite boots its own PGlite.

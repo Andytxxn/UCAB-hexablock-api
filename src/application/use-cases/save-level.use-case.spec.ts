@@ -1,9 +1,9 @@
 import { InvalidLevelError } from '../../domain/levels/level-errors';
 import { toGameId } from '../../domain/progress/game-id';
 import { GameNotFoundError } from '../../domain/progress/progress-errors';
-import { FakeGameCatalog } from '../../../tests/fakes/fake-game-catalog';
-import { InMemoryLevelRepository } from '../../../tests/fakes/in-memory-level.repository';
-import { levelView } from '../../../tests/fakes/level.fixture';
+import { FakeGameCatalog } from '../../../tests/support/doubles/fake-game-catalog';
+import { InMemoryLevelRepository } from '../../../tests/support/doubles/in-memory-level.repository';
+import { levelView } from '../../../tests/support/doubles/level.fixture';
 import { SaveLevelInput } from '../ports/in/levels.port';
 import { SaveLevelUseCase } from './save-level.use-case';
 

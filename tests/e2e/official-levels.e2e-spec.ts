@@ -11,7 +11,7 @@ import { DrizzleLevelRepository } from '../../src/infrastructure/persistence/dri
 import { REGISTERED_GAMES } from '../../src/main/games';
 import { loadLevels, OFFICIAL_LEVELS_FOLDER } from '../../src/main/levels/load-levels';
 import { startTestApp } from '../support/test-app';
-import { createTestDatabase, TestDatabase } from '../support/test-database';
+import { createTestDatabase, TestDatabase } from '../support/doubles/test-database';
 
 // Booting Nest and migrating PGlite add up to a few seconds per test.
 jest.setTimeout(60_000);
