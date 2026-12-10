@@ -122,11 +122,16 @@ These do not go through a Testing API: what they specify is the adapter itself.
 - **Integration** (`tests/integration/`): the real adapters called directly, with `expect`. The database is
   PGlite in memory with every migration applied (`tests/support/doubles/test-database.ts`), one per test.
   One suite per thing covered, named after it (`stored-progress.spec.ts`, not
-  `drizzle-progress.repository.spec.ts`): what the repositories store, what the tables reject, password
-  hashing, access tokens, level files, the settings read from the environment.
+  `drizzle-progress.repository.spec.ts`): what the repositories store, password hashing, access tokens,
+  level files, the settings read from the environment.
 - **End-to-end** (`tests/e2e/`): the real `AppModule` over PGlite, called over HTTP with supertest
   (`tests/support/test-app.ts`). They assert on status codes and bodies, which is what the game client
   relies on. They run with `npm run test:e2e`.
+- **Each rule is stated once, at the lowest level that can prove it.** A rule of the domain (a tie in a
+  ranking, the limit of a leaderboard, an invalid username) is a unit test and is not repeated through a
+  repository or over HTTP. An end-to-end test is for what only a request can prove: that the endpoint is
+  wired, who may call it, how an error becomes a response, what the request validation refuses before a use
+  case runs, and that data is kept apart by game. One or two rows per rule in an `it.each` are enough.
 - **Contract**: the provider side of the Pact contract published by the game client. Not written yet
   (`docs/TEST_PLAN.md`, section 5).
 - **Architecture** (`tests/architecture/`): they scan the source files. `dependency-rule.spec.ts` fails when

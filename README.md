@@ -145,9 +145,9 @@ test architecture as the game client.
 | Folder | What it holds | Suites | Tests |
 | --- | --- | --- | --- |
 | `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | 4 | 37 |
-| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 62 |
-| `tests/integration/` | The real adapters: repositories and tables over in-memory PGlite, password hashing, access tokens, level files, settings | 21 | 100 |
-| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest | 9 | 76 |
+| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 59 |
+| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | 14 | 76 |
+| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | 7 | 48 |
 | `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
 
 A unit test is the specification of one business rule and has three levels:
@@ -180,7 +180,8 @@ it('should_store_the_merge_when_the_player_already_had_progress', async () => {
 });
 ```
 
-The fakes of the ports are hand-written and live in `tests/support/doubles/` (no mocking library). The
+Each rule is stated once, at the lowest level that can prove it: a rule of the domain is not repeated over
+HTTP. The fakes of the ports are hand-written and live in `tests/support/doubles/` (no mocking library). The
 integration and end-to-end suites call the real adapters directly. `tests/architecture/` fails the build if
 an import points outward, if a test is added under `src/`, or if a unit test stops going through its
 Testing API.

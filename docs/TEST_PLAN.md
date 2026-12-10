@@ -15,9 +15,9 @@ ticked test is implemented.
 | Type | Suites | Tests | State |
 | --- | --- | --- | --- |
 | 1. Unit, domain | 4 | 37 | Rewritten behind Testing APIs |
-| 2. Unit, application | 5 | 62 | Rewritten behind Testing APIs |
-| 3. Integration | 21 | 100 | Moved under `tests/` and named after what they cover |
-| 4. End-to-end | 9 | 76 | Kept as they were |
+| 2. Unit, application | 5 | 59 | Rewritten behind Testing APIs |
+| 3. Integration | 14 | 76 | Moved under `tests/`, named after what they cover and trimmed |
+| 4. End-to-end | 7 | 48 | Trimmed to what only HTTP can prove |
 | 5. Contract | 0 | 0 | Not written yet |
 | 6. Architecture | 2 | 14 | New |
 
@@ -25,6 +25,9 @@ An `it.each` counts as one test. Implemented on 2026-12-09: the 9 unit suites re
 that were under `src/domain/` and `src/application/`; the 10 spec files of `src/infrastructure/` and
 `src/main/` moved to `tests/integration/`; the specs of `SystemClock`, `UuidIdGenerator` and the scaffold
 `AppController` were deleted. `src/` holds no test file.
+
+The suite was then trimmed (team decision, 2026-12-09: fewer tests, none redundant). What went, because a
+unit suite already states the rule or because it is not worth a test, is listed in section 8.
 
 ---
 
@@ -112,7 +115,6 @@ asynchronous, so every `when…` is awaited.
 - [x] `should_refuse_the_login_as_invalid_data_when_the_email_is_malformed`
 - [x] `should_make_the_player_an_admin_when_an_operator_promotes_it`
 - [x] `should_make_the_admin_a_player_when_an_operator_demotes_it`
-- [x] `should_find_the_user_when_the_email_differs_in_case_and_spaces`
 - [x] `should_refuse_the_change_when_no_user_has_the_email`
 - [x] `should_refuse_the_change_and_keep_the_role_when_the_role_is_unknown`
 - [x] `should_refuse_the_change_when_the_email_is_malformed`
@@ -139,13 +141,11 @@ asynchronous, so every `when…` is awaited.
 - [x] `should_rank_the_players_by_their_high_score_when_the_game_is_endless`
 - [x] `should_rank_the_players_by_their_best_score_on_the_level_when_a_level_is_asked`
 - [x] `should_rank_the_players_by_the_sum_of_their_best_scores_when_a_level_game_is_asked_without_a_level`
-- [x] `should_share_the_rank_when_two_players_tie`
 - [x] `should_list_only_the_players_of_the_game_asked_when_others_scored_in_another_game`
 - [x] `should_list_the_best_ten_when_no_limit_is_given`
 - [x] `should_list_no_more_players_than_the_limit_when_a_limit_is_given`
 - [x] `should_be_empty_when_nobody_has_a_score_on_the_level`
 - [x] **each** `should_refuse_the_query_when_$problem`
-- [x] `should_accept_a_limit_of_100_when_it_is_asked`
 - [x] **each** `should_report_the_game_as_not_found_when_the_leaderboard_is_asked_of_$game`
 
 ### 2.4 Levels
@@ -199,50 +199,40 @@ in `tests/integration/` were renamed after what they cover, and the specs of `sr
 | `database-connection.spec.ts` | 5 |
 | `database-settings.spec.ts` | 3 |
 | `level-files.spec.ts` | 6 |
-| `levels-table.spec.ts` | 4 |
-| `loading-levels.spec.ts` | 7 |
+| `loading-levels.spec.ts` | 4 |
 | `official-levels.spec.ts` | 5 |
 | `password-hashing.spec.ts` | 5 |
-| `progress-save-and-load.spec.ts` | 1 |
-| `progress-tables.spec.ts` | 7 |
-| `ranking-indexes.spec.ts` | 1 |
 | `rankings-from-the-database.spec.ts` | 9 |
-| `registered-games.spec.ts` | 2 |
 | `required-settings.spec.ts` | 2 |
-| `set-role-command.spec.ts` | 2 |
 | `stored-levels.spec.ts` | 5 |
 | `stored-progress.spec.ts` | 9 |
 | `stored-users.spec.ts` | 8 |
-| `users-table.spec.ts` | 4 |
 
 What each one covers: `stored-users`, `stored-progress`, `stored-levels` and `rankings-from-the-database`
-are the Drizzle repositories and the leaderboard query over PGlite; `users-table`, `progress-tables`,
-`levels-table` and `ranking-indexes` are what the schema itself rejects or indexes;
-`progress-save-and-load` saves and loads the progress of each of the four variants with the real use cases
-and repositories; `database-connection` and `database-settings` are how the database is opened and chosen;
-`password-hashing` and `access-tokens` are argon2 and JWT; `level-files`, `loading-levels` and
-`official-levels` are the level folder and its loader; `configured-games` and `registered-games` are the
-game catalog; `allowed-origins`, `required-settings` and `set-role-command` are what the API reads from the
-environment and the command line.
+are the Drizzle repositories and the leaderboard query over PGlite; `database-connection` and
+`database-settings` are how the database is opened and chosen; `password-hashing` and `access-tokens` are
+argon2 and JWT; `level-files`, `loading-levels` and `official-levels` are the level folder and its loader;
+`configured-games` is the game catalog; `allowed-origins` and `required-settings` are what the API reads
+from the environment.
 
 ---
 
 ## 4. End-to-end
 
-The HTTP endpoints of the real app over PGlite, with supertest. Kept as they were; they already live under
-`tests/` and assert on status codes and bodies.
+The HTTP endpoints of the real app over PGlite, with supertest. They assert on status codes and bodies, and
+keep what only a request can prove: that each endpoint is wired, who may call it, how an error becomes a
+response, what the request validation refuses before a use case runs, and that progress and rankings are
+kept apart by game. The rules a unit suite already states are not repeated over HTTP.
 
 | Suite (`tests/e2e/`) | Tests |
 | --- | --- |
-| `app.e2e-spec.ts` | 1 |
-| `auth.e2e-spec.ts` | 10 |
+| `auth.e2e-spec.ts` | 9 |
 | `cors.e2e-spec.ts` | 2 |
-| `health.e2e-spec.ts` | 2 |
-| `leaderboard.e2e-spec.ts` | 14 |
-| `levels.e2e-spec.ts` | 13 |
-| `official-levels.e2e-spec.ts` | 1 |
-| `progress.e2e-spec.ts` | 16 |
-| `swagger.e2e-spec.ts` | 17 |
+| `health.e2e-spec.ts` | 1 |
+| `leaderboard.e2e-spec.ts` | 9 |
+| `levels.e2e-spec.ts` | 12 |
+| `progress.e2e-spec.ts` | 11 |
+| `swagger.e2e-spec.ts` | 4 |
 
 ---
 
@@ -305,5 +295,19 @@ They scan the source files, so they do not go through a Testing API.
 | `registeredGame`, `levelBasedGame` | 2.2, 2.3 and 2.4, through every "game not found" case |
 | The domain errors | The suite of the rule that raises each one |
 | `SystemClock`, `UuidIdGenerator` | Nothing: wrappers of the platform with no rule of their own |
-| `AppController`, `AppService` | `tests/e2e/app.e2e-spec.ts` |
+| `AppController`, `AppService` | Nothing: the scaffold's hello endpoint |
 | Controllers, DTOs, the error filter, the modules of `src/main/` | The end-to-end suites |
+
+---
+
+## 8. What was removed as redundant or not worth a test
+
+| Removed | Why |
+| --- | --- |
+| `users-table`, `progress-tables`, `levels-table`, `ranking-indexes` (integration) | What the tables reject or index. The domain refuses the same data first (1.1, 1.2, 1.4), and the repositories are tested on the real schema |
+| `progress-save-and-load` (integration) | Saving and loading the progress of each of the four variants is in `tests/e2e/progress.e2e-spec.ts`, end to end |
+| `registered-games`, `set-role-command`, the arguments of the level loader (integration) | A constant list and two argument parsers of command-line tools |
+| `app.e2e-spec`, `official-levels.e2e-spec` | The scaffold's hello endpoint; the official levels are covered by `official-levels` (files and loader) and `levels.e2e-spec` (the endpoint) |
+| Most of `swagger.e2e-spec` | The responses, bodies and parameters each endpoint documents. Kept: the bearer scheme, which endpoints need no token, and that the documentation page is served |
+| Rules repeated over HTTP in `auth`, `progress`, `leaderboard` and `levels` e2e | Ties, limits, the default of ten, repeated syncs, concurrent syncs and the field rules of the domain: each is stated once, in its unit or integration suite |
+| Rows of the `it.each` tables that added no new rule | Several invalid values for one same rule; one or two of each are kept |
