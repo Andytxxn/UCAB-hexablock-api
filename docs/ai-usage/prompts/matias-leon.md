@@ -27,3 +27,19 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-11-28 15:46:04 UTC-04:00 · `docs/project-spec` · session `b06e3425` (added by hand: session started outside the repository)
 
 > quiero que generes dos archivos spec.md y los coloques en la carpeta docs de cada proyecto. la idea es que a partir del enunciado, se tengan todas las especificaciones de las funcionalidades, AOP, SOLID, tipos genericos, testy el resto de detalles del proyecto. ademas de actualizar el claude para que pueda consultare indexar ese archivo. La idea es que los agentes tengan contexto completo de lo que se debe hacer. incluye toda la informacion necesaria y abre un pr en cada repo con ese archivo incluidp
+
+## 2026-12-09 (time not recorded) · `refactor/test-doubles-folder` · session `aa4bf6de` (added by hand: session started outside the repository)
+
+> Ahora vamos a continuar y vamos a realizar esto mismo que hicimos en Game, pero en API. Cambiar los tests y llevarlos todos a una carpeta de test aislada siguiendo la arquitectura de testing definida. Lo mismo que hacemos en Game lo hacemos en API.
+
+## 2026-12-09 (time not recorded) · `test/trim-redundant-tests` · session `aa4bf6de` (added by hand: session started outside the repository)
+
+> Son demasiados tests. Elimina los redundantes o los menos importantes. No puede ser que tenga más tests que el propio game.
+
+## 2026-12-09 (time not recorded) · `test/contract-verification` · session `aa4bf6de` (added by hand: session started outside the repository)
+
+> bien, ahora hagamos la verificacion del contrato pact
+
+## 2026-12-09 (time not recorded) · `docs/testing-architecture` · session `aa4bf6de` (added by hand: session started outside the repository)
+
+> abre varios prs para que sean mas granulares, pero que se puedan mergear sin pblemas a develop uno por uno
