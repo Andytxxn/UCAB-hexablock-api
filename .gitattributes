@@ -7,3 +7,6 @@
 
 # Prompt logs are append-only: keep both sides instead of raising merge conflicts.
 docs/ai-usage/prompts/*.md merge=union
+
+# The pact file is copied from the game client as Pact writes it, with LF endings.
+tests/contract/pacts/*.json text eol=lf
