@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HexaBlock Suite API: Clean Architecture layer diagram (DIA-03, ARC-01..ARC-07).
+  Hand-written SVG: this file is both the README image and its editable source.
+  Every name below is a real class, interface, function or folder under src/.
+  Arrows are source-code dependencies; every one points toward the centre (ARC-02).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200"
+     font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>HexaBlock Suite API: Clean Architecture layers</title>
+  <defs>
+    <style>
+      text { fill: #1f1f1f; }
+      .title { font-size: 22px; font-weight: bold; }
+      .layer { font-size: 17px; font-weight: bold; }
+      .head { font-size: 13px; font-weight: bold; }
+      .small { font-size: 12px; }
+      .note { font-size: 12px; fill: #444444; }
+      .mono { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 12px; }
+      .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .fw-box { fill: #ffffff; stroke: #2f5597; stroke-width: 1.2; }
+      .ad-box { fill: #ffffff; stroke: #548235; stroke-width: 1.2; }
+      .uc-box { fill: #ffffff; stroke: #c0504d; stroke-width: 1.2; }
+      .en-box { fill: #ffffff; stroke: #b8860b; stroke-width: 1.2; }
+      .port { fill: #ffffff; stroke: #c0504d; stroke-width: 1.6; stroke-dasharray: 5 3; }
+      .dep { stroke: #333333; stroke-width: 1.4; fill: none; }
+      .impl { stroke: #333333; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+      .ext { stroke: #333333; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+    <marker id="hollow" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12"
+            orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1200" fill="#ffffff"/>
+  <text x="20" y="38" class="title">HexaBlock Suite API: Clean Architecture (four concentric layers)</text>
+
+  <!-- ===================== 4. Frameworks & drivers ===================== -->
+  <rect x="20" y="56" width="1560" height="1010" rx="22" fill="#dbe7f6" stroke="#2f5597" stroke-width="2"/>
+  <text x="40" y="80" class="layer">4 · Frameworks &amp; drivers</text>
+
+  <g>
+    <rect x="40" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="130" y="110" text-anchor="middle" class="head">NestJS</text>
+    <text x="130" y="128" text-anchor="middle" class="small">HTTP server, DI container</text>
+
+    <rect x="230" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="320" y="110" text-anchor="middle" class="head">Drizzle ORM</text>
+    <text x="320" y="128" text-anchor="middle" class="small">used by the Drizzle* adapters</text>
+
+    <rect x="420" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="510" y="110" text-anchor="middle" class="head">PostgreSQL / PGlite</text>
+    <text x="510" y="128" text-anchor="middle" class="small">production / tests</text>
+
+    <rect x="610" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="700" y="110" text-anchor="middle" class="head">argon2</text>
+    <text x="700" y="128" text-anchor="middle" class="small">password hashing</text>
+
+    <rect x="800" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="890" y="110" text-anchor="middle" class="head">@nestjs/jwt</text>
+    <text x="890" y="128" text-anchor="middle" class="small">(jsonwebtoken) access tokens</text>
+
+    <rect x="990" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="1080" y="110" text-anchor="middle" class="head">node:crypto</text>
+    <text x="1080" y="128" text-anchor="middle" class="small">randomUUID()</text>
+
+    <rect x="1180" y="90" width="180" height="48" rx="6" class="fw-box"/>
+    <text x="1270" y="110" text-anchor="middle" class="head">Swagger / OpenAPI</text>
+    <text x="1270" y="128" text-anchor="middle" class="small">@nestjs/swagger, /docs</text>
+
+    <rect x="1370" y="90" width="190" height="48" rx="6" class="fw-box"/>
+    <text x="1465" y="110" text-anchor="middle" class="head">Render</text>
+    <text x="1465" y="128" text-anchor="middle" class="small">hosting (render.yaml)</text>
+  </g>
+
+  <!-- Composition root: ring 4, depends on every inner ring -->
+  <rect x="40" y="992" width="1520" height="62" rx="6" class="fw-box"/>
+  <text x="56" y="1012" class="head">src/main · composition root (NestJS modules and CLI)</text>
+  <text x="56" y="1030" class="small">AuthModule · ProgressModule · LeaderboardModule · LevelsModule · GamesModule (REGISTERED_GAMES) · DatabaseModule · cli/set-role · cli/load-levels · cli/migrate · swagger.ts · main.ts</text>
+  <text x="56" y="1047" class="small">Binds each output port to its adapter and wraps use cases in aspects: Authorization(Caching(GetLeaderboard)) · Authorization(RequireRole('admin', SaveLevel)) · Authorization(GetProgress | SyncProgress)</text>
+  <line x1="800" y1="992" x2="800" y2="964" class="dep" marker-end="url(#arrow)"/>
+  <text x="810" y="983" class="note halo">wires all inner layers</text>
+
+  <!-- ===================== 3. Interface adapters ===================== -->
+  <rect x="60" y="150" width="1480" height="812" rx="20" fill="#e2efd9" stroke="#548235" stroke-width="2"/>
+  <text x="76" y="174" class="layer">3 · Interface adapters</text>
+
+  <!-- Driving adapters: src/presentation/http -->
+  <text x="75" y="206" class="head">src/presentation/http</text>
+  <text x="75" y="222" class="note">driving adapters</text>
+
+  <rect x="75" y="248" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="268" text-anchor="middle">ProgressController</text>
+  <rect x="75" y="288" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="308" text-anchor="middle">LeaderboardController</text>
+  <rect x="75" y="328" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="348" text-anchor="middle">LevelsController</text>
+  <rect x="75" y="383" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="403" text-anchor="middle">AuthController</text>
+  <rect x="75" y="448" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="468" text-anchor="middle">HealthController</text>
+  <rect x="75" y="488" width="187" height="30" rx="5" class="ad-box"/>
+  <text x="168" y="508" text-anchor="middle">RootController</text>
+
+  <rect x="75" y="548" width="187" height="116" rx="5" class="ad-box"/>
+  <text x="168" y="568" text-anchor="middle" class="head">DTOs and pipes</text>
+  <text x="168" y="586" text-anchor="middle" class="small">RegisterDto, LoginDto,</text>
+  <text x="168" y="602" text-anchor="middle" class="small">ProgressDto, PutLevelDto, …</text>
+  <text x="168" y="618" text-anchor="middle" class="small">(class-validator, Swagger)</text>
+  <text x="168" y="636" text-anchor="middle" class="small">LevelNumberPipe</text>
+  <text x="168" y="652" text-anchor="middle" class="small">@AccessToken()</text>
+
+  <rect x="75" y="880" width="187" height="50" rx="5" class="ad-box"/>
+  <text x="168" y="900" text-anchor="middle">ErrorResponseFilter</text>
+  <text x="168" y="918" text-anchor="middle" class="small">error → status + code</text>
+
+  <!-- Driven adapters: src/infrastructure -->
+  <text x="1320" y="206" class="head">src/infrastructure</text>
+  <text x="1320" y="222" class="note">driven adapters</text>
+
+  <rect x="1320" y="248" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="268" text-anchor="middle">DrizzleUserRepository</text>
+  <rect x="1320" y="288" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="308" text-anchor="middle">DrizzleProgressRepository</text>
+  <rect x="1320" y="328" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="348" text-anchor="middle">DrizzleLevelRepository</text>
+  <rect x="1320" y="368" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="388" text-anchor="middle">DrizzleLeaderboardQuery</text>
+  <rect x="1320" y="408" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="428" text-anchor="middle">ConfiguredGameCatalog</text>
+  <rect x="1320" y="448" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="468" text-anchor="middle">Argon2PasswordHasher</text>
+  <rect x="1320" y="488" width="205" height="70" rx="5" class="ad-box"/>
+  <text x="1422" y="528" text-anchor="middle">JwtTokenService</text>
+  <rect x="1320" y="568" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="588" text-anchor="middle">SystemClock</text>
+  <rect x="1320" y="608" width="205" height="30" rx="5" class="ad-box"/>
+  <text x="1422" y="628" text-anchor="middle">UuidIdGenerator</text>
+
+  <rect x="1320" y="668" width="205" height="66" rx="5" class="ad-box"/>
+  <text x="1422" y="688" text-anchor="middle" class="head">Support</text>
+  <text x="1422" y="706" text-anchor="middle" class="small">persistence/schema.ts, database.ts</text>
+  <text x="1422" y="722" text-anchor="middle" class="small">levels/level-files.ts</text>
+
+  <!-- ===================== 2. Use cases ===================== -->
+  <rect x="400" y="198" width="800" height="748" rx="18" fill="#fbe0df" stroke="#c0504d" stroke-width="2"/>
+  <text x="505" y="224" class="layer">2 · Use cases · src/application</text>
+
+  <!-- Input ports on the border between rings 3 and 2 -->
+  <text x="400" y="242" text-anchor="middle" class="head halo">Input ports (ports/in)</text>
+  <rect x="312" y="248" width="176" height="30" rx="5" class="port"/>
+  <text x="400" y="268" text-anchor="middle">IUseCase&lt;TIn, TOut&gt;</text>
+  <rect x="312" y="288" width="176" height="30" rx="5" class="port"/>
+  <text x="400" y="308" text-anchor="middle">ActorRequest&lt;TIn&gt;</text>
+  <rect x="312" y="328" width="176" height="30" rx="5" class="port"/>
+  <text x="400" y="348" text-anchor="middle" class="small">AuthenticatedRequest&lt;TIn&gt;</text>
+  <rect x="312" y="368" width="176" height="30" rx="5" class="port"/>
+  <text x="400" y="388" text-anchor="middle">IRegisterUserUseCase</text>
+  <rect x="312" y="408" width="176" height="30" rx="5" class="port"/>
+  <text x="400" y="428" text-anchor="middle">ILoginUseCase</text>
+
+  <!-- Output ports on the border between rings 2 and 3 -->
+  <text x="1200" y="242" text-anchor="middle" class="head halo">Output ports (ports/out)</text>
+  <rect x="1105" y="248" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="268" text-anchor="middle">IUserRepository</text>
+  <rect x="1105" y="288" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="308" text-anchor="middle">IProgressRepository</text>
+  <rect x="1105" y="328" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="348" text-anchor="middle">ILevelRepository</text>
+  <rect x="1105" y="368" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="388" text-anchor="middle">ILeaderboardQuery</text>
+  <rect x="1105" y="408" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="428" text-anchor="middle">IGameCatalog</text>
+  <rect x="1105" y="448" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="468" text-anchor="middle">IPasswordHasher</text>
+  <rect x="1105" y="488" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="508" text-anchor="middle">ITokenService</text>
+  <rect x="1105" y="528" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="548" text-anchor="middle">ITokenVerifier</text>
+  <rect x="1105" y="568" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="588" text-anchor="middle">IClock</text>
+  <rect x="1105" y="608" width="190" height="30" rx="5" class="port"/>
+  <text x="1200" y="628" text-anchor="middle">IIdGenerator</text>
+
+  <!-- Use cases -->
+  <text x="515" y="242" class="note">use-cases/ · one class per use case, parameterised by gameId</text>
+  <rect x="515" y="250" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="605" y="270" text-anchor="middle" class="small">RegisterUserUseCase</text>
+  <rect x="705" y="250" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="795" y="270" text-anchor="middle" class="small">LoginUseCase</text>
+  <rect x="895" y="250" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="985" y="270" text-anchor="middle" class="small">ChangeUserRoleUseCase</text>
+
+  <rect x="515" y="290" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="605" y="310" text-anchor="middle" class="small">GetProgressUseCase</text>
+  <rect x="705" y="290" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="795" y="310" text-anchor="middle" class="small">SyncProgressUseCase</text>
+  <rect x="895" y="290" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="985" y="310" text-anchor="middle" class="small">GetLeaderboardUseCase</text>
+
+  <rect x="515" y="330" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="605" y="350" text-anchor="middle" class="small">GetLevelsUseCase</text>
+  <rect x="705" y="330" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="795" y="350" text-anchor="middle" class="small">GetLevelUseCase</text>
+  <rect x="895" y="330" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="985" y="350" text-anchor="middle" class="small">SaveLevelUseCase</text>
+
+  <!-- Aspects -->
+  <text x="515" y="390" class="note">aspects/ · AOP with the Decorator pattern, over any IUseCase</text>
+  <rect x="655" y="398" width="280" height="30" rx="5" class="uc-box"/>
+  <text x="795" y="418" text-anchor="middle" class="small" font-style="italic">UseCaseDecorator&lt;TIn, TOut, TInnerIn&gt;</text>
+  <rect x="515" y="458" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="605" y="478" text-anchor="middle" class="small">AuthorizationDecorator</text>
+  <rect x="705" y="458" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="795" y="478" text-anchor="middle" class="small">CachingDecorator</text>
+  <rect x="895" y="458" width="180" height="30" rx="5" class="uc-box"/>
+  <text x="985" y="478" text-anchor="middle" class="small">RequireRoleDecorator</text>
+  <path d="M605,458 V444 H985 V458 M795,458 V444" class="ext"/>
+  <line x1="795" y1="444" x2="795" y2="428" class="ext" marker-end="url(#hollow)"/>
+
+  <!-- ===================== 1. Entities ===================== -->
+  <rect x="515" y="518" width="560" height="418" rx="16" fill="#fff2c4" stroke="#b8860b" stroke-width="2"/>
+  <text x="530" y="542" class="layer">1 · Entities · src/domain</text>
+
+  <rect x="530" y="554" width="260" height="150" rx="6" class="en-box"/>
+  <text x="545" y="576" class="head">user/</text>
+  <text x="545" y="598">User</text>
+  <text x="545" y="616" class="small">  register() · restore() · withRole()</text>
+  <text x="545" y="638">Email · Username · Password</text>
+  <text x="545" y="660">Role = 'player' | 'admin'</text>
+  <text x="545" y="684" class="note">no framework, no database (ARC-04)</text>
+
+  <rect x="800" y="554" width="260" height="150" rx="6" class="en-box"/>
+  <text x="815" y="576" class="head">progress/</text>
+  <text x="815" y="598">PlayerProgress</text>
+  <text x="815" y="616" class="small">  create() · empty() · merge()</text>
+  <text x="815" y="638">◆ LevelRecord</text>
+  <text x="815" y="656" class="small">  create() · merge()</text>
+  <text x="815" y="680">GameId (branded string)</text>
+
+  <rect x="530" y="714" width="260" height="150" rx="6" class="en-box"/>
+  <text x="545" y="736" class="head">levels/</text>
+  <text x="545" y="758">LevelDefinition</text>
+  <text x="545" y="776" class="small">  create() · common part + data</text>
+  <text x="545" y="798">Difficulty = easy | medium | hard</text>
+  <text x="545" y="820">toLevelNumber()</text>
+
+  <rect x="800" y="714" width="260" height="150" rx="6" class="en-box"/>
+  <text x="815" y="736" class="head">leaderboard/</text>
+  <text x="815" y="758">rankScores()</text>
+  <text x="815" y="776" class="small">  competition ranking "1224"</text>
+  <text x="815" y="798">PlayerScore · LeaderboardEntry</text>
+
+  <rect x="530" y="874" width="530" height="48" rx="6" class="en-box"/>
+  <text x="545" y="894" class="head">shared/ · DomainError</text>
+  <text x="545" y="912" class="small">base of every business-rule error (InvalidProgressError, GameNotFoundError, …)</text>
+
+  <!-- ===================== Dependency arrows (all inward) ===================== -->
+  <!-- Controllers call the input ports -->
+  <line x1="262" y1="263" x2="312" y2="258" class="dep" marker-end="url(#arrow)"/>
+  <line x1="262" y1="303" x2="312" y2="264" class="dep" marker-end="url(#arrow)"/>
+  <line x1="262" y1="343" x2="312" y2="270" class="dep" marker-end="url(#arrow)"/>
+  <line x1="262" y1="393" x2="312" y2="384" class="dep" marker-end="url(#arrow)"/>
+  <line x1="262" y1="403" x2="312" y2="422" class="dep" marker-end="url(#arrow)"/>
+  <!-- The error filter maps domain errors -->
+  <path d="M262,905 H528" class="dep" marker-end="url(#arrow)"/>
+  <text x="272" y="898" class="note halo">maps DomainError</text>
+
+  <!-- Driven adapters implement the output ports -->
+  <line x1="1320" y1="263" x2="1295" y2="263" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="303" x2="1295" y2="303" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="343" x2="1295" y2="343" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="383" x2="1295" y2="383" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="423" x2="1295" y2="423" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="463" x2="1295" y2="463" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="503" x2="1295" y2="503" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="543" x2="1295" y2="543" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="583" x2="1295" y2="583" class="impl" marker-end="url(#hollow)"/>
+  <line x1="1320" y1="623" x2="1295" y2="623" class="impl" marker-end="url(#hollow)"/>
+
+  <!-- Use cases depend on the output ports and on the entities -->
+  <path d="M1105,258 H1097 V628 H1105" class="dep"/>
+  <line x1="1075" y1="305" x2="1095" y2="305" class="dep" marker-end="url(#arrow)"/>
+  <text x="1200" y="662" text-anchor="middle" class="note halo">use cases depend only</text>
+  <text x="1200" y="677" text-anchor="middle" class="note halo">on these ports (ARC-05)</text>
+  <line x1="985" y1="488" x2="985" y2="516" class="dep" marker-end="url(#arrow)"/>
+  <text x="975" y="508" text-anchor="end" class="note">use the entities</text>
+
+  <!-- ===================== Legend ===================== -->
+  <text x="20" y="1094" class="head">Legend</text>
+  <rect x="20" y="1106" width="26" height="18" rx="3" fill="#fff2c4" stroke="#b8860b"/>
+  <text x="54" y="1120">1 · Entities (domain)</text>
+  <rect x="220" y="1106" width="26" height="18" rx="3" fill="#fbe0df" stroke="#c0504d"/>
+  <text x="254" y="1120">2 · Use cases (application)</text>
+  <rect x="460" y="1106" width="26" height="18" rx="3" fill="#e2efd9" stroke="#548235"/>
+  <text x="494" y="1120">3 · Interface adapters</text>
+  <rect x="680" y="1106" width="26" height="18" rx="3" fill="#dbe7f6" stroke="#2f5597"/>
+  <text x="714" y="1120">4 · Frameworks &amp; drivers</text>
+  <rect x="920" y="1106" width="26" height="18" rx="3" class="port"/>
+  <text x="954" y="1120">Port (interface) on the border of the use-case layer</text>
+
+  <line x1="20" y1="1152" x2="60" y2="1152" class="dep" marker-end="url(#arrow)"/>
+  <text x="70" y="1157">depends on (imports / calls)</text>
+  <line x1="290" y1="1152" x2="330" y2="1152" class="impl" marker-end="url(#hollow)"/>
+  <text x="340" y="1157">implements (adapter → port)</text>
+  <line x1="560" y1="1152" x2="600" y2="1152" class="ext" marker-end="url(#hollow)"/>
+  <text x="610" y="1157">extends</text>
+  <text x="700" y="1157" class="note">Every arrow points toward the centre (ARC-02). The libraries of ring 4 are wrapped by the adapters of ring 3, never imported by rings 1 and 2.</text>
+  <text x="20" y="1185" class="note">Hand-written SVG; source of truth is src/. Ports: src/application/ports/{in,out} · Aspects: src/application/aspects · Adapters: src/presentation/http, src/infrastructure</text>
+</svg>
