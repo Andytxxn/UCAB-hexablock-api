@@ -339,3 +339,35 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 21:16:42 UTC-04:00 · `chore/remove-nest-template` · session `a0049600`
 
 > Quita el AppController y el AppService de la plantilla de NestJS (el "Hello World" de GET /). Que GET / responda algo útil, por ejemplo { name, docs: "/docs", health: "/health" }, con su test e2e y en Swagger. Commits pequeños y /open-pr.
+
+## 2026-12-10 21:48:42 UTC-04:00 · `develop` · session `123c198f`
+
+> /start-task docs architecture diagrams
+
+## 2026-12-10 21:49:19 UTC-04:00 · `docs/architecture-diagrams` · session `123c198f`
+
+> <pasted_content id="c0d9">
+> Crea los dos diagramas obligatorios de la sección 4 del enunciado para esta API, a partir del código real (léelo; no inventes clases). Antes de dibujar, muéstrame la lista de lo que va a aparecer en cada uno y espera mi aprobación.
+>
+> Formato: SVG escrito a mano en docs/diagrams/, legible en GitHub (fondo blanco, texto de al menos 12 px, sin depender de fuentes externas). El .svg es a la vez la imagen del README y el archivo fuente editable. Agrega docs/diagrams/index.html que muestre los dos para verlos en el navegador.
+>
+> 1. docs/diagrams/clean-architecture.svg — las cuatro capas concéntricas con sus componentes reales:
+>    - Entities (src/domain): User (+ Email, Username, Password, Role), PlayerProgress + LevelRecord (con merge), LevelDefinition (+ Difficulty, LevelNumber), GameId, rankScores.
+>    - Use cases (src/application): RegisterUser, Login, ChangeUserRole, GetProgress, SyncProgress, GetLeaderboard, GetLevels, GetLevel, SaveLevel; los puertos de entrada (IUseCase<TIn,TOut>) y de salida (IUserRepository, IProgressRepository, ILevelRepository, ILeaderboardQuery, IGameCatalog, IPasswordHasher, ITokenService, ITokenVerifier, IClock, IIdGenerator); los aspectos AuthorizationDecorator, CachingDecorator y RequireRoleDecorator sobre UseCaseDecorator.
+>    - Interface adapters (src/presentation, src/infrastructure): los controllers (Auth, Progress, Leaderboard, Levels, Health), DTOs, ErrorResponseFilter; DrizzleUser/Progress/Level repositories, DrizzleLeaderboardQuery, Argon2PasswordHasher, JwtTokenService, ConfiguredGameCatalog, SystemClock, UuidIdGenerator.
+>    - Frameworks & drivers: NestJS (módulos en src/main como composition root), Drizzle ORM, PostgreSQL / PGlite, argon2, jsonwebtoken, Swagger, Render.
+>    Flechas de dependencia siempre hacia el centro, los puertos marcados en el borde entre capas, y una leyenda de colores.
+>
+> 2. docs/diagrams/class-diagram.svg — diagrama de clases UML de la lógica (sin DTOs uno por uno ni módulos de Nest):
+>    - El color o estereotipo de cada clase indica su capa.
+>    - Los genéricos en notación UML de plantilla: IUseCase<TIn, TOut>, UseCaseDecorator<TIn, TOut, TInnerIn>, AuthorizationDecorator, CachingDecorator, RequireRoleDecorator, ActorRequest<TIn>, AuthenticatedRequest<TIn>.
+>    - Relaciones: los casos de uso implementan IUseCase; los decoradores heredan de UseCaseDecorator y envuelven un IUseCase; cada adaptador implementa su puerto (JwtTokenService implementa ITokenService e ITokenVerifier); composición PlayerProgress ◆ LevelRecord; los casos de uso dependen de los puertos, no de los adaptadores.
+>    - Etiquetas de los patrones: Decorator (los 3 aspectos), Adapter (Drizzle, argon2, JWT), Repository, Strategy (ScoreCriterion en ILeaderboardQuery), Factory method (create/restore/empty en las entidades).
+>    - Una nota con la composición real de src/main: Authorization(Caching(GetLeaderboard)), Authorization(RequireRole('admin', SaveLevel)), Authorization(GetProgress / SyncProgress).
+>
+> No toques el README todavía (va en otra rama). Commits pequeños y al terminar /open-pr.
+> </pasted_content id="c0d9">
+
+## 2026-12-10 21:54:59 UTC-04:00 · `docs/architecture-diagrams` · session `123c198f`
+
+> 1b: deja Strategy afuera (el Strategy obligatorio está en el motor del juego). 2a: "Static factory method". 3a: RegisterUser y Login con sus puertos reales IRegisterUserUseCase e ILoginUseCase. De acuerdo con los puntos 4 y 5, y seguimos con SVG. Dibuja los dos diagramas y el index.html, y al terminar /open-pr.
