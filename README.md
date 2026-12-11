@@ -157,6 +157,116 @@ export const REGISTERED_GAMES: readonly GameConfig[] = [
 How the generic engine works on the client side is in the
 [game repository's README](https://github.com/Andytxxn/UCAB-hexablock-game/tree/develop#generic-engine).
 
+## Design Patterns
+
+| Pattern | Category | Where | What it is for |
+| --- | --- | --- | --- |
+| Decorator | Structural (GoF) | [`UseCaseDecorator`](src/application/aspects/use-case-decorator.ts), [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts), [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts), [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Add authentication, role checks and caching to a use case at composition time, without changing the use case. Each aspect implements the same `IUseCase` as what it wraps (see [AOP](#aop)) |
+| Adapter | Structural (GoF) | [`Argon2PasswordHasher`](src/infrastructure/security/argon2-password-hasher.ts), [`JwtTokenService`](src/infrastructure/security/jwt-token-service.ts), [`DrizzleProgressRepository`](src/infrastructure/persistence/drizzle-progress.repository.ts), [`ConfiguredGameCatalog`](src/infrastructure/games/configured-game-catalog.ts), [`SystemClock`](src/infrastructure/system/system-clock.ts) | Expose an external library (argon2, `@nestjs/jwt`, Drizzle, the system clock) or the configuration through a port of the application, so the use cases never see the library |
+| Repository | Persistence pattern (not GoF) | Ports in [`src/application/ports/out/`](src/application/ports/out) (`IUserRepository`, `IProgressRepository`, `ILevelRepository`), implemented in [`src/infrastructure/persistence/`](src/infrastructure/persistence) | The use cases load and store domain objects (`User`, `PlayerProgress`, `LevelDefinition`) without knowing tables or SQL. Unit tests use in-memory fakes of the same ports |
+| Static factory method | Creational | [`User.register` / `User.restore`](src/domain/user/user.ts), [`LevelDefinition.create`](src/domain/levels/level-definition.ts), [`PlayerProgress.create` / `PlayerProgress.empty`](src/domain/progress/player-progress.ts) | Private constructors: a domain object is built only through a named factory that validates it (`create`), states the intent (`register` always gives a `player`) or rebuilds a stored one (`restore`) |
+| Composition Root and dependency injection | Architectural (not GoF) | [`src/main/`](src/main) (`*.module.ts` with `useFactory`, CLI scripts in `src/main/cli/`) | The one place that chooses the concrete adapters and wraps the use cases in their aspects. Everything else receives its dependencies through the constructor |
+| Singleton | Creational | [`DatabaseModule`](src/main/database.module.ts) and every provider of `src/main/` | Singleton scope managed by the NestJS DI container, not the classic static Singleton: NestJS builds each provider once per application, so the API shares one database connection, one game catalog and one leaderboard cache |
+
+Builder, the other creational pattern the statement proposes for levels, belongs to the game: the
+API stores a level's `data` without interpreting it.
+
+The API has no behavioural GoF pattern; the behavioural patterns (such as Strategy and Observer)
+live in the game engine. See the
+[game repository's README](https://github.com/Andytxxn/UCAB-hexablock-game).
+
+## SOLID Principles
+
+### Single Responsibility (SRP)
+
+Each aspect has one reason to change. Checking the role is
+[`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts), separate from verifying the
+token ([`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts)) and from the use
+case that saves the level, which contains neither:
+
+```ts
+// src/application/aspects/require-role-decorator.ts
+execute({ actor, input }: ActorRequest<TIn>): Promise<TOut> {
+  if (actor.role !== this.role) {
+    return Promise.reject(new ForbiddenError());
+  }
+  return this.inner.execute(input);
+}
+```
+
+### Open/Closed (OCP)
+
+A new variant extends the API without modifying it: it is one more entry in
+[`REGISTERED_GAMES`](src/main/games.ts), and no use case, controller or table changes. The same
+holds for behaviour: the role check was added to saving a level by wrapping the use case in the
+composition root, without editing `AuthorizationDecorator` or `SaveLevelUseCase`:
+
+```ts
+// src/main/levels.module.ts
+new AuthorizationDecorator(
+  new RequireRoleDecorator(new SaveLevelUseCase(games, levels), 'admin'),
+  tokens,
+),
+```
+
+### Liskov Substitution (LSP)
+
+A decorator implements the same `IUseCase<TIn, TOut>` as the use case it wraps, so it can take its
+place without the caller noticing. The leaderboard controller depends only on an `IUseCase`; the
+composition root gives it `Authorization(Caching(GetLeaderboard))`, and `CachingDecorator` stands in
+for `GetLeaderboardUseCase` with the same input and output:
+
+```ts
+// src/presentation/http/leaderboard/leaderboard.controller.ts
+type ProtectedGetLeaderboard = IUseCase<
+  AuthenticatedRequest<GetLeaderboardInput>,
+  readonly LeaderboardEntry[]
+>;
+
+// src/main/leaderboard.module.ts
+new AuthorizationDecorator(
+  new CachingDecorator(new GetLeaderboardUseCase(games, leaderboard), clock, {
+    keyOf: leaderboardKey,
+    ttlMs: LEADERBOARD_CACHE_TTL_MS,
+    maxEntries: LEADERBOARD_CACHE_MAX_ENTRIES,
+  }),
+  tokens,
+),
+```
+
+### Interface Segregation (ISP)
+
+Issuing and verifying tokens are two ports. `LoginUseCase` only issues tokens and the authorization
+aspect only verifies them, so neither depends on a method it does not use, even though one adapter,
+[`JwtTokenService`](src/infrastructure/security/jwt-token-service.ts), implements both:
+
+```ts
+// src/application/ports/out/token-service.port.ts
+export interface ITokenService {
+  issue(claims: TokenClaims): Promise<string>;
+}
+
+// src/application/ports/out/token-verifier.port.ts
+export interface ITokenVerifier {
+  verify(token: string): Promise<TokenClaims | null>;
+}
+```
+
+### Dependency Inversion (DIP)
+
+Use cases depend on ports, never on a database or a framework. `SyncProgressUseCase` receives an
+`IGameCatalog` and an `IProgressRepository`; the composition root gives it the Drizzle adapter, and
+the unit tests an in-memory fake:
+
+```ts
+// src/application/use-cases/sync-progress.use-case.ts
+export class SyncProgressUseCase implements ISyncProgressUseCase {
+  constructor(
+    private readonly games: IGameCatalog,
+    private readonly progress: IProgressRepository,
+  ) {}
+```
+
 ## Getting Started
 
 Prerequisites: Node.js 24.20 (see `.nvmrc`) and npm.
