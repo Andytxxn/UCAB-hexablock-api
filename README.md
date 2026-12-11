@@ -267,6 +267,48 @@ export class SyncProgressUseCase implements ISyncProgressUseCase {
   ) {}
 ```
 
+## AOP
+
+Cross-cutting concerns are decorators over the use cases (Decorator pattern), with no AOP library.
+Every use case implements the generic `IUseCase<TIn, TOut>`
+([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)), and every aspect
+extends `UseCaseDecorator` ([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)),
+so an aspect wraps any use case, and so all four variants, without changes. The names match the game
+client's.
+
+The strategy rests on SOLID rather than on a library:
+
+- **SRP:** each aspect handles one concern, and the use cases contain none: no token, role, cache or
+  logging code in business code.
+- **OCP:** an aspect is added by wrapping a use case in the composition root; neither the use case nor
+  the other aspects are edited.
+- **LSP:** an aspect is itself an `IUseCase<TIn, TOut>`, so the controller cannot tell a wrapped use
+  case from a bare one (see [SOLID Principles](#liskov-substitution-lsp)).
+- **DIP:** the aspects depend on ports (`ITokenVerifier`, `IClock`), so they are unit tested over a
+  fake use case with fake ports.
+
+| Aspect | Where | What it does |
+| --- | --- | --- |
+| Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
+| Role authorization | [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts) | Runs the wrapped use case only when the actor has the required role; otherwise it throws `ForbiddenError` (`403`) and the use case does not run. It hands the wrapped use case only the input, not the actor, so that use case does not depend on who called it |
+| Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
+
+The aspects are applied in the composition roots
+([`src/main/progress.module.ts`](src/main/progress.module.ts),
+[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts),
+[`src/main/levels.module.ts`](src/main/levels.module.ts)), so the use cases contain no
+authentication, role or caching code and the controllers only pass the raw token on. The leaderboard is
+`Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
+never reaches the cache. The cache key is the game, level and limit, without the caller, because every
+player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.
+
+Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorization is outermost: it
+turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
+at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
+aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
+`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, `npm run db:levels` runs it
+directly, without the aspects. The level reads are public and run unwrapped.
+
 ## Getting Started
 
 Prerequisites: Node.js 24.20 (see `.nvmrc`) and npm.
@@ -336,13 +378,20 @@ Both use the same database settings as the API (`DATABASE_URL`, or the PGlite fo
   the new role; a token issued before keeps the old role until it expires. There is no HTTP endpoint
   for this: changing roles needs access to the database.
 
-## Deployment (Render)
+> **With PGlite, stop the API before running `user:set-role`.** A PGlite folder is meant for one
+> process at a time. Tried on a throwaway folder with the API running: `user:set-role` reported
+> success, but the running API kept its own copy and still issued tokens with the old role; after the
+> API also wrote (a registration), the folder was corrupted and the API failed on its next start with
+> `PGlite failed to initialize properly`. `db:levels` opens the database the same way, so stop the API
+> for it too. With `DATABASE_URL` (PostgreSQL) this does not apply.
+
+### Deployment (Render)
 
 [`render.yaml`](render.yaml) is a [Render Blueprint](https://render.com/docs/blueprint-spec) for the
 free plan: a Node web service `hexablock-api` and a Render Postgres database `hexablock-db`, both in
 the `oregon` region so the API reaches the database through its internal URL.
 
-### Deploy
+#### Deploy
 
 1. Push the branch to deploy (usually `main`) to GitHub.
 2. In the [Render Dashboard](https://dashboard.render.com/), choose **New > Blueprint**, connect the
@@ -371,7 +420,7 @@ The internal connection needs no SSL. To reach the database from your own machin
 the database page with `?sslmode=require` appended, as `DATABASE_URL` in `.env`: Render rejects external
 connections without TLS.
 
-### Wake the API before using it
+#### Wake the API before using it
 
 A free web service **spins down after 15 minutes without traffic**, and the next request wakes it,
 which takes **about one minute** (migrations and levels run again, quickly, since nothing is pending).
@@ -382,7 +431,7 @@ Before a demo or a play session:
 2. Wait until it answers `{"status":"ok"}`. Until then the app's requests may time out.
 3. Use the app: the API stays awake while it gets requests at least every 15 minutes.
 
-### Free plan limits
+#### Free plan limits
 
 - One free instance (0.1 CPU, 512 MB) and 750 instance hours per workspace and month; a spun-down
   service uses none.
@@ -394,24 +443,34 @@ Before a demo or a play session:
 
 ## Running Tests
 
+No database server is needed: every suite runs over in-memory PGlite.
+
 ```sh
-npm test            # unit and integration (in-memory PGlite)
-npm run test:e2e    # HTTP end-to-end tests with supertest over in-memory PGlite
-npm run lint
+npm test              # unit, integration, contract and architecture suites
+npm run test:e2e      # HTTP end-to-end suites (supertest over the real app)
+npm run test:cov      # npm test with a coverage report in coverage/
+npm run test:watch    # npm test again on every change
+npm run lint          # oxlint, type-aware, over src/ and tests/
 ```
 
-Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
-written is in `docs/TESTING.md`, and every suite with its tests is in `docs/TEST_PLAN.md`. It is the same
-test architecture as the game client.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `npm run lint`, `npm test`,
+`npm run test:e2e` and `npm run build` on every pull request into `develop` or `main`; a red step
+blocks the merge.
 
-| Folder | What it holds | Suites | Tests |
-| --- | --- | --- | --- |
-| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | 4 | 37 |
-| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 59 |
-| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | 14 | 76 |
-| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | 7 | 48 |
-| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | 1 | 1 |
-| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
+Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
+written is in [`docs/TESTING.md`](docs/TESTING.md), and every suite with its tests is in
+[`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). It is the same test architecture as the game client.
+
+| Folder | What it holds | Command | Suites | Tests |
+| --- | --- | --- | --- | --- |
+| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | `npm test` | 4 | 53 |
+| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | `npm test` | 5 | 75 |
+| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | `npm test` | 14 | 82 |
+| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | `npm test` | 1 | 1 |
+| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | `npm test` | 2 | 22 |
+| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | `npm run test:e2e` | 8 | 77 |
+
+Test counts are the runs Jest reports, `it.each` rows included.
 
 A unit test is the specification of one business rule and has three levels:
 
@@ -627,33 +686,3 @@ Every error has the same body:
 `code` is stable and meant for the client to branch on; `message` is human-readable and may change.
 Unexpected failures answer `500` with code `INTERNAL_ERROR` and no internal details.
 
-## AOP
-
-Cross-cutting concerns are decorators over the use cases (Decorator pattern), with no AOP library.
-Every use case implements the generic `IUseCase<TIn, TOut>`
-([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)), and every aspect
-extends `UseCaseDecorator` ([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)),
-so an aspect wraps any use case, and so all four variants, without changes. The names match the game
-client's.
-
-| Aspect | Where | What it does |
-| --- | --- | --- |
-| Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
-| Role authorization | [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts) | Runs the wrapped use case only when the actor has the required role; otherwise it throws `ForbiddenError` (`403`) and the use case does not run. It hands the wrapped use case only the input, not the actor, so that use case does not depend on who called it |
-| Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
-
-The aspects are applied in the composition roots
-([`src/main/progress.module.ts`](src/main/progress.module.ts),
-[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts),
-[`src/main/levels.module.ts`](src/main/levels.module.ts)), so the use cases contain no
-authentication, role or caching code and the controllers only pass the raw token on. The leaderboard is
-`Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
-never reaches the cache. The cache key is the game, level and limit, without the caller, because every
-player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.
-
-Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorization is outermost: it
-turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
-at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
-aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
-`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, `npm run db:levels` runs it
-directly, without the aspects. The level reads are public and run unwrapped.
