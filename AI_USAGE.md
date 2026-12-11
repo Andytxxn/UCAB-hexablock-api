@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams |
 
 ## Usage Log
 
@@ -148,6 +148,20 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - 8 stacked branches, one pull request each, to be merged in order.
 - **Team modifications:**
   - Matias Leon: Asked for the same test architecture as the game client instead of a new design. Reviewed the first result, judged that the API could not have more tests than the game, and had the redundant and least important ones removed. Then asked for the provider verification of the contract, and for the work to be split into several small pull requests that merge into `develop` one by one.
+
+### Entry 008 — Architecture diagrams
+
+- **Dates:** 2026-12-10 → 2026-12-10 · **Authors:** Andrea Torres · **Branches / PRs:** `docs/architecture-diagrams`
+- **Task:** Draw the two diagrams of statement section 4 for this API from the real code (DIA-01..DIA-03): the Clean Architecture layer diagram and the UML class diagram, as hand-written SVG that is both the README image and its editable source.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-12-10: create `docs/diagrams/clean-architecture.svg` (four concentric layers with their real components, ports on the borders, inward arrows, colour legend) and `docs/diagrams/class-diagram.svg` (layer per class, UML template generics, realizations, decorators, composition, pattern labels, a note with the composition in `src/main`), plus an `index.html`; read the code first and list what each diagram will show before drawing.
+  - 2026-12-10: approve the list, leaving Strategy out, labelling `create`/`restore`/`empty` as "Static factory method" and drawing `RegisterUser` and `Login` with their real ports.
+- **Result obtained:**
+  - A list per diagram checked against `src/`, with six discrepancies from the request (`ScoreCriterion` is not a GoF Strategy, static factories are not GoF Factory Method, `RegisterUser`/`Login` do not implement `IUseCase`, the JWT library is `@nestjs/jwt`, `RootController` and the unwrapped CLI use cases were missing, and the DIA-03 "tool" wording).
+  - `docs/diagrams/clean-architecture.svg`, `docs/diagrams/class-diagram.svg` and `docs/diagrams/index.html`, each rendered in a headless browser to check layout and text size, in three small commits. The README is left for another branch.
+- **Team modifications:**
+  - Andrea Torres: Specified both diagrams (components, generics, relations, patterns, composition note) and the format: hand-written SVG in `docs/diagrams/` plus an `index.html`. Reviewed the list of elements before any drawing and chose: leave Strategy out (the mandatory Strategy lives in the game engine), label `create`/`restore`/`empty` as "Static factory method" instead of GoF Factory Method, and draw `RegisterUser` and `Login` with their real ports `IRegisterUserUseCase` and `ILoginUseCase`.
 
 ## Critical Evaluation
 
