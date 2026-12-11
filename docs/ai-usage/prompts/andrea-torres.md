@@ -371,3 +371,80 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-10 21:54:59 UTC-04:00 · `docs/architecture-diagrams` · session `123c198f`
 
 > 1b: deja Strategy afuera (el Strategy obligatorio está en el motor del juego). 2a: "Static factory method". 3a: RegisterUser y Login con sus puertos reales IRegisterUserUseCase e ILoginUseCase. De acuerdo con los puntos 4 y 5, y seguimos con SVG. Dibuja los dos diagramas y el index.html, y al terminar /open-pr.
+
+## 2026-12-11 09:08:10 UTC-04:00 · `develop` · session `6bfc6fee`
+
+> /start-task docs readme and license
+
+## 2026-12-11 09:15:32 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> <pasted_content id="81d9">
+> Quiero completar el README.md de este repo según la sección 6.1 del enunciado, y agregar un archivo LICENSE. Todo el texto del README va en INGLÉS, claro y profesional.
+>
+> ANTES DE ESCRIBIR: lee el README actual, CLAUDE.md, docs/SPEC.md, docs/TESTING.md, AI_USAGE.md, CONTRIBUTING.md (si existe), package.json, .github/workflows y src/. Luego muéstrame un plan con las secciones, de qué archivo sale cada dato y qué cambia respecto al README actual. No inventes nada: todo debe salir del código o de los docs. Si algo no existe, dímelo en vez de rellenarlo.
+>
+> 1) LICENSE (archivo nuevo en la raíz): licencia MIT, año 2026, titulares "Andrea Torres, Matias Leon, Isabella Napolitano". Agrega también "license": "MIT" en package.json si no está.
+>
+> 2) README.md, en este orden (conserva el contenido útil que ya existe, reubicándolo):
+> - Project Title & Badges: nombre "HexaBlock Suite API". Badges de: el workflow de CI de GitHub Actions (con su nombre real de archivo), los tipos de pruebas que existen de verdad (unit, integration, e2e, contract; badges estáticos de shields.io) y la licencia MIT.
+> - Description: qué es (el backend de los cuatro juegos de HexaBlock Suite), para qué sirve, las tecnologías principales, y el enlace a la API desplegada https://hexablock-api-q763.onrender.com y a Swagger en /docs. Aclara que el plan gratuito de Render se duerme y tarda unos 50 segundos en despertar.
+> - Tech Stack: tabla con las tecnologías reales de package.json (incluye oxlint si se usa).
+> - Architecture: explica brevemente la Clean Architecture aplicada (las 4 capas y su carpeta en src/, la regla de dependencias, los puertos y adaptadores, y src/main como raíz de composición). Inserta docs/diagrams/clean-architecture.svg como imagen y docs/diagrams/class-diagram.svg con un enlace para abrirlo en tamaño completo, y menciona docs/diagrams/index.html.
+> - Generic Design: el equivalente al "Generic Engine" de la API: IUseCase<TIn, TOut>, UseCaseDecorator<TIn, TOut, TInnerIn>, ActorRequest<TIn>/AuthenticatedRequest<TIn>, el formato genérico de nivel (parte común + data por gameId) y REGISTERED_GAMES, con un ejemplo de cómo se agrega una quinta variante (una línea). Indica que docs/EXTENSIBILITY.md está en el repo del juego.
+> - Design Patterns: tabla con patrón | dónde | para qué | enlace al archivo. Solo los patrones que existen de verdad (por ejemplo Decorator, Adapter, Repository, Static factory method, Composition Root/DI). NO pongas Strategy en la API.
+> - SOLID Principles: una subsección por principio con un ejemplo de código corto y real del repo (con la ruta del archivo).
+> - AOP: conserva la sección actual y revisa que describa los 3 aspectos (Authorization, Caching y RequireRole), la estrategia con decoradores SOLID sin librerías, y la composición real de src/main.
+> - Getting Started: conserva lo actual (requisitos, instalación, variables de entorno, migraciones, niveles oficiales y admins, despliegue en Render). Agrega la nota de que user:set-role necesita la API detenida cuando se usa PGlite.
+> - Running Tests: conserva y ordena los comandos reales de cada tipo de prueba.
+> - API: conserva el resumen de endpoints.
+> - AI Usage Documentation: resumen corto del uso de IA y enlace a AI_USAGE.md y a docs/ai-usage/prompts/.
+> - Contributing: Conventional Commits con ejemplos, flujo de ramas (feature/* → develop → main), /start-task y /open-pr, checks obligatorios (conventions y ci) y el proceso de pull request.
+> - License: MIT, con enlace al archivo LICENSE.
+>
+> 3) No toques src/, los tests ni la configuración. Solo README.md, LICENSE, package.json (el campo license) y la entrada de AI_USAGE.md.
+>
+> 4) Verifica todos los enlaces relativos (que los archivos existan) y que los ejemplos de código coincidan con el código actual. Haz commits pequeños con Conventional Commits y, al terminar, /open-pr.
+> </pasted_content id="81d9">
+
+## 2026-12-11 09:21:14 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> <pasted_content id="81d9">
+> 1: documéntalo con honestidad: "The API has no behavioural GoF pattern; the behavioural patterns (Strategy, State, Observer, etc.) live in the game engine", con un enlace al README del repo del juego (https://github.com/Andytxxn/UCAB-hexablock-game). No menciones keyOf como Strategy.
+> 2: verifícalo antes de escribirlo. Usa una carpeta temporal en PGLITE_DATA_DIR (no la .data real): arranca la API, lanza user:set-role a la vez y mira qué pasa. Luego borra la carpeta temporal y detén la API. Escribe la nota según lo que observes.
+> 3, 4 y 5: de acuerdo.
+> Dos cambios más:
+> - La entrada de AI_USAGE es la 009, porque la 008 ya es la de los diagramas.
+> - Cambia el ejemplo de LSP: usa los decoradores, que pueden sustituir al caso de uso que envuelven porque implementan el mismo IUseCase<TIn, TOut>, sin que el controlador note la diferencia (por ejemplo Caching(GetLeaderboard) en lugar de GetLeaderboard).
+> - En la fila de Singleton aclara que es "Singleton scope managed by the NestJS DI container, not the classic static Singleton".
+> Lo demás está aprobado. Sigue con los commits y al terminar /open-pr.
+> </pasted_content id="81d9">
+
+## 2026-12-11 09:22:15 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> <task-notification>
+> <task-id>bebs8zrkp</task-id>
+> <tool-use-id>toolu_01XfQNYNLw71KqSkFzMANYBU</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\6a632a245e147e7c\6bfc6fee-3ea8-4dc8-88fa-ec60a19bf33e\tasks\bebs8zrkp.output</output-file>
+> <status>failed</status>
+> <summary>Background command "Start the API again on the temporary folder" failed with exit code 1</summary>
+> </task-notification>
+
+## 2026-12-11 09:24:14 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> <task-notification>
+> <task-id>b0v4227qu</task-id>
+> <tool-use-id>toolu_01PkGyQHUEu5SGaZSyHT6wcX</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\6a632a245e147e7c\6bfc6fee-3ea8-4dc8-88fa-ec60a19bf33e\tasks\b0v4227qu.output</output-file>
+> <status>failed</status>
+> <summary>Background command "Restart the API on the temporary folder to inspect stored data" failed with exit code 1</summary>
+> </task-notification>
+
+## 2026-12-11 09:24:38 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> <task-notification>
+> <task-id>bmy4jmcqy</task-id>
+> <tool-use-id>toolu_01TqDFKguUJjpoQzuQmqQ7bw</tool-use-id>
+> <output-file>C:\Users\Usuario\AppData\Local\Temp\claude\6a632a245e147e7c\6bfc6fee-3ea8-4dc8-88fa-ec60a19bf33e\tasks\bmy4jmcqy.output</output-file>
+> <status>failed</status>
+> <summary>Background command "Start a control API instance on a fresh temporary folder" failed with exit code 255</summary>
+> </task-notification>
