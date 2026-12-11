@@ -482,7 +482,7 @@ A unit test is the specification of one business rule and has three levels:
 
 ```ts
 it('should_store_the_merge_when_the_player_already_had_progress', async () => {
-  // Arrange: the backend has more stars on level 1; the device has a better score
+  // Arrange: the backend has more stars on level 1; the device has a better score and a level 2
   const progress = new ProgressSyncTestAPI().givenThePlayerHasStored('hexa-fit', {
     highScore: 0,
     records: [{ number: 1, stars: 3, bestScore: 100, completed: true }],
@@ -491,14 +491,22 @@ it('should_store_the_merge_when_the_player_already_had_progress', async () => {
   // Act
   await progress.whenThePlayerSyncs('hexa-fit', {
     highScore: 0,
-    records: [{ number: 1, stars: 1, bestScore: 900, completed: true }],
+    records: [
+      { number: 1, stars: 1, bestScore: 900, completed: true },
+      { number: 2, stars: 2, bestScore: 200, completed: false },
+    ],
   });
 
   // Assert
-  progress.thenTheAnswerIs('hexa-fit', {
+  const merged = {
     highScore: 0,
-    records: [{ number: 1, stars: 3, bestScore: 900, completed: true }],
-  });
+    records: [
+      { number: 1, stars: 3, bestScore: 900, completed: true },
+      { number: 2, stars: 2, bestScore: 200, completed: false },
+    ],
+  };
+  progress.thenTheAnswerIs('hexa-fit', merged);
+  await progress.thenTheProgressStoredIs('hexa-fit', merged);
 });
 ```
 
