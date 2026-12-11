@@ -116,17 +116,20 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 006 — Render deployment
 
-- **Dates:** 2026-12-09 → 2026-12-09 · **Authors:** Andrea Torres · **Branches / PRs:** `chore/render-deployment`
-- **Task:** Prepare the API for Render's free plan: a Blueprint with a free Node web service and a free Render Postgres, migrations and official levels before start, no development dependencies at runtime, a health check endpoint and README instructions to deploy and wake the API.
+- **Dates:** 2026-12-09 → 2026-12-10 · **Authors:** Andrea Torres · **Branches / PRs:** `chore/render-deployment`, `chore/remove-nest-template`
+- **Task:** Prepare the API for Render's free plan: a Blueprint with a free Node web service and a free Render Postgres, migrations and official levels before start, no development dependencies at runtime, a health check endpoint and README instructions to deploy and wake the API; a useful answer at the base URL in place of the NestJS template.
 - **Tool:** Claude Code — Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
   - 2026-12-09: plan a `render.yaml` (free web service and Postgres joined by `DATABASE_URL`, generated `JWT_SECRET`, `NODE_ENV=production`, no `CORS_ORIGINS`), run `db:migrate` and `db:levels` before start (pre-deploy if the free plan allows it), check the Postgres connection, SSL and dev dependencies, add `GET /health`, document deploying and waking the API, and wait for approval.
   - 2026-12-09: approve the plan with a `db:migrate:prod` script on drizzle-orm's migrator plus `npm prune --omit=dev`, `CORS_ORIGINS` left out and a `/health` that does not query the database, and carry on with every commit.
+  - 2026-12-10: remove the NestJS template `AppController` and `AppService` and make `GET /` answer `{ name, docs: "/docs", health: "/health" }`, with an e2e test and Swagger docs, in small commits.
 - **Result obtained:**
   - A plan backed by Render's docs: no pre-deploy command on free instances (so the steps go in the start command), `npm ci` skipping the devDependencies the build needs under `NODE_ENV=production`, `db:migrate` depending on drizzle-kit, no SSL on the internal URL, and the free plan limits; three decisions with a recommendation each.
   - `GET /health` with Swagger, `migrateDatabase` and `npm run db:migrate:prod`, `render.yaml` and the README "Deployment (Render)" section, with integration and e2e tests, in four small commits. The build and start commands were checked in a clean copy with `NODE_ENV=production` and pruned dependencies (migrations, 25 levels, `/health` answering `ok`); the PostgreSQL migration happy path is only verified on the first Render deploy.
+  - The template controller and service removed, and `GET /` answering the API name and the `/docs` and `/health` paths, documented in Swagger and the README, with e2e tests written first, in four small commits.
 - **Team modifications:**
   - Andrea Torres: Reviewed the plan before any code and chose: a production migration CLI with drizzle-orm's migrator plus `npm prune --omit=dev` (instead of keeping drizzle-kit at runtime), leaving `CORS_ORIGINS` out of the Blueprint, and a liveness-only `/health` that does not query the database.
+  - Andrea Torres: Asked for the template controller and service to be removed and specified the body of `GET /` (`{ name, docs, health }`), with an e2e test and Swagger docs.
 
 ### Entry 007 — Clean testing architecture and rewrite of the test suite
 

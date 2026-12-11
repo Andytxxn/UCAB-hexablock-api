@@ -17,7 +17,7 @@ ticked test is implemented.
 | 1. Unit, domain | 4 | 37 | Rewritten behind Testing APIs |
 | 2. Unit, application | 5 | 59 | Rewritten behind Testing APIs |
 | 3. Integration | 14 | 76 | Moved under `tests/`, named after what they cover and trimmed |
-| 4. End-to-end | 7 | 48 | Trimmed to what only HTTP can prove |
+| 4. End-to-end | 8 | 50 | Trimmed to what only HTTP can prove |
 | 5. Contract | 1 | 1 | New: the 14 interactions of the game client, replayed in one test |
 | 6. Architecture | 2 | 14 | New |
 
@@ -232,7 +232,8 @@ kept apart by game. The rules a unit suite already states are not repeated over 
 | `leaderboard.e2e-spec.ts` | 9 |
 | `levels.e2e-spec.ts` | 12 |
 | `progress.e2e-spec.ts` | 11 |
-| `swagger.e2e-spec.ts` | 4 |
+| `root.e2e-spec.ts` | 1 |
+| `swagger.e2e-spec.ts` | 5 |
 
 ---
 
@@ -310,7 +311,6 @@ They scan the source files, so they do not go through a Testing API.
 | `registeredGame`, `levelBasedGame` | 2.2, 2.3 and 2.4, through every "game not found" case |
 | The domain errors | The suite of the rule that raises each one |
 | `SystemClock`, `UuidIdGenerator` | Nothing: wrappers of the platform with no rule of their own |
-| `AppController`, `AppService` | Nothing: the scaffold's hello endpoint |
 | Controllers, DTOs, the error filter, the modules of `src/main/` | The end-to-end suites |
 
 ---

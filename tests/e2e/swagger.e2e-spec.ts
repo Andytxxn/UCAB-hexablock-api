@@ -95,6 +95,19 @@ describe('OpenAPI documentation (e2e)', () => {
     expect(document.paths[path][operation].security).toBeUndefined();
   });
 
+  it('should_describe_the_index_body_when_root_is_documented', async () => {
+    // Arrange
+    const expected = ['docs', 'health', 'name'];
+
+    // Act
+    const document = await openApi();
+
+    // Assert
+    const schema = document.paths['/'].get.responses['200'].content?.['application/json'].schema;
+    expect(schema).toEqual({ $ref: '#/components/schemas/ApiIndexDto' });
+    expect(document.components.schemas.ApiIndexDto.required?.toSorted()).toEqual(expected);
+  });
+
   it('should_serve_swagger_ui_when_docs_page_is_requested', async () => {
     // Arrange
     const server = app.getHttpServer();

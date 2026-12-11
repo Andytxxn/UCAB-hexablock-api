@@ -199,6 +199,11 @@ expects fails CI. When the game changes a call, copy its regenerated pact file h
 
 Interactive documentation (Swagger UI) is served at `/docs`, and the OpenAPI document at `/docs-json`.
 
+### Root
+
+`GET /` needs no token and answers `200 { "name": "HexaBlock Suite API", "docs": "/docs", "health": "/health" }`,
+so opening the base URL shows where the documentation and the health check are.
+
 ### Health
 
 `GET /health` needs no token and answers `200 { "status": "ok" }` while the API is running. It does
