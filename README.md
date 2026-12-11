@@ -1,9 +1,52 @@
-# UCAB-hexablock-api
+# HexaBlock Suite API
 
-REST API of HexaBlock Suite: users, progress, scores and level definitions for the four variants
-(Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge). The game client lives in `UCAB-hexablock-game`.
+[![CI](https://github.com/Andytxxn/UCAB-hexablock-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Andytxxn/UCAB-hexablock-api/actions/workflows/ci.yml)
+[![Unit tests](https://img.shields.io/badge/tests-unit-blue)](tests/unit)
+[![Integration tests](https://img.shields.io/badge/tests-integration-blue)](tests/integration)
+[![E2E tests](https://img.shields.io/badge/tests-e2e-blue)](tests/e2e)
+[![Contract tests](https://img.shields.io/badge/tests-contract%20(Pact)-blue)](tests/contract)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Built with TypeScript, NestJS, Drizzle ORM (PostgreSQL / PGlite), argon2 and JWT.
+## Description
+
+The backend of **HexaBlock Suite**, a mobile suite of four hexagonal puzzle games: Hexa Lines, Hexa
+Fit, Hexa Sort and Hexa Merge. The game client lives in
+[`UCAB-hexablock-game`](https://github.com/Andytxxn/UCAB-hexablock-game); this repository is its REST
+API.
+
+It gives the four games one shared backend:
+
+- **Accounts:** registration and login with JWT access tokens.
+- **Progress:** one progress entry per player and game, synchronised between the device and the server
+  without losing anything.
+- **Leaderboards:** per game, and per level for the level-based games (Hexa Fit, Hexa Sort).
+- **Level definitions:** one generic level format for every variant, so levels can be added or changed
+  without an app update.
+
+Every endpoint is parameterised by `gameId`: no use case, endpoint or table is duplicated per game.
+It is written in TypeScript with NestJS, Drizzle ORM over PostgreSQL (PGlite in development and tests),
+argon2 and JWT, following Clean Architecture.
+
+**Live API:** <https://hexablock-api-q763.onrender.com> · **Swagger UI:**
+<https://hexablock-api-q763.onrender.com/docs>
+
+> The API runs on Render's free plan, which puts it to sleep after 15 minutes without traffic. The
+> first request after that takes about 50 seconds while it wakes up; open
+> [`/health`](https://hexablock-api-q763.onrender.com/health) first and wait for `{"status":"ok"}`.
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Language and runtime | TypeScript (strict), Node.js 24.20 (`.nvmrc`), npm |
+| Framework | NestJS 12 (`@nestjs/core`, `@nestjs/platform-express`) |
+| Persistence | PostgreSQL through `pg`, [PGlite](https://pglite.dev/) (embedded PostgreSQL) in development and tests, Drizzle ORM, drizzle-kit for migrations |
+| Security | argon2 (argon2id password hashes), `@nestjs/jwt` (HS256 access tokens) |
+| Validation | class-validator, class-transformer |
+| API documentation | `@nestjs/swagger` (Swagger UI and OpenAPI) |
+| Testing | Jest, ts-jest, supertest, `@nestjs/testing`, Pact (`@pact-foundation/pact`) |
+| Code quality | oxlint (type-aware, with oxlint-tsgolint), Prettier |
+| CI and deployment | GitHub Actions, Render (Blueprint in `render.yaml`) |
 
 ## Getting Started
 
