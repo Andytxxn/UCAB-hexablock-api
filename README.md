@@ -4,7 +4,7 @@
 [![Unit tests](https://img.shields.io/badge/tests-unit-blue)](tests/unit)
 [![Integration tests](https://img.shields.io/badge/tests-integration-blue)](tests/integration)
 [![E2E tests](https://img.shields.io/badge/tests-e2e-blue)](tests/e2e)
-[![Contract tests](https://img.shields.io/badge/tests-contract%20(Pact)-blue)](tests/contract)
+[![Contract tests](https://img.shields.io/badge/tests-contract%20%28Pact%29-blue)](tests/contract)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Description
@@ -685,4 +685,63 @@ Every error has the same body:
 
 `code` is stable and meant for the client to branch on; `message` is human-readable and may change.
 Unexpected failures answer `500` with code `INTERNAL_ERROR` and no internal details.
+
+## AI Usage Documentation
+
+The team uses **Claude Code** (Anthropic), with the models Claude Fable 5.2 and Claude Opus 5.5, as
+an implementation and consultation tool. It has helped set up the repository harness (git hooks, CI,
+prompt logging), write the specification and testing rules, implement the authentication, progress,
+leaderboard and level modules test first, deploy to Render, rewrite the test suite with Pact
+verification, and draw the architecture diagrams. Architecture, generics, patterns and principles
+are team decisions: the AI proposes plans and options, and the team reviews them before any code is
+written.
+
+- [`AI_USAGE.md`](AI_USAGE.md): the tools and their role, one log entry per main use (task, prompts,
+  result, team modifications) and the critical evaluation.
+- [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/): the raw prompt log of each team member, written
+  automatically by a Claude Code hook and committed with every change.
+
+## Contributing
+
+The full guide is [`CONTRIBUTING.md`](CONTRIBUTING.md). The rules are enforced by local git hooks
+(`.githooks/`), by Claude Code hooks (`.claude/`) and by CI.
+
+**Branches.** `main` holds releases and `develop` is the integration branch; both are protected and
+change only through pull requests.
+
+```
+<type>/<kebab-case-description>  →  develop  →  main
+```
+
+Working branches start from `develop`, with a type of `feature`, `fix`, `docs`, `chore`, `refactor`,
+`test` or `ci` (for example `feature/leaderboard`). Only `develop` can be merged into `main`. In Claude
+Code, `/start-task` creates the branch from an up-to-date `develop`.
+
+**Commits.** [Conventional Commits](https://www.conventionalcommits.org), in English:
+`type(scope): description`, lowercase start, no final period, at most 100 characters, one logical
+change per commit.
+
+```
+feat(leaderboard): add get leaderboard use case
+feat(auth): add role authorization aspect
+test(levels): serve official level data unchanged over http
+chore(license): add the mit license
+```
+
+These are real commits of this repository.
+
+**Pull requests.**
+
+1. Push the branch and open a pull request into `develop` (in Claude Code: `/open-pr`, which also
+   drafts the `AI_USAGE.md` entry).
+2. The title is a Conventional Commit subject; fill in the template checklist.
+3. Two checks are required before merging: **`conventions`** (branch flow, PR title and every commit
+   message, [`.github/workflows/conventions.yml`](.github/workflows/conventions.yml)) and **`ci`**
+   (lint, tests, end-to-end tests and build, [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+4. `develop` is merged into `main` through a pull request titled `chore(release): <version>`.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Andrea Torres, Matias Leon, Isabella
+Napolitano.
 
