@@ -48,6 +48,115 @@ argon2 and JWT, following Clean Architecture.
 | Code quality | oxlint (type-aware, with oxlint-tsgolint), Prettier |
 | CI and deployment | GitHub Actions, Render (Blueprint in `render.yaml`) |
 
+## Architecture
+
+The API follows **Clean Architecture** in four rings, each one a folder of `src/`:
+
+| Ring | Folder | What it holds |
+| --- | --- | --- |
+| Entities | [`src/domain/`](src/domain) | The business rules: `User`, `PlayerProgress` and its merge rule, `LevelDefinition`, the ranking (`rankScores`), value objects and domain errors |
+| Use cases | [`src/application/`](src/application) | The use cases (`use-cases/`), their input ports (`ports/in/`), the output ports they need (`ports/out/`) and the aspects (`aspects/`) |
+| Interface adapters | [`src/presentation/http/`](src/presentation/http), [`src/infrastructure/`](src/infrastructure) | HTTP controllers, DTOs and the error filter; the adapters of the output ports: Drizzle repositories, argon2, JWT, clock, id generator, level files |
+| Frameworks and drivers | [`src/main/`](src/main) | The composition root: NestJS modules that bind every port to its adapter and wrap the use cases in their aspects, plus the CLI scripts |
+
+- **Dependency rule:** a file imports only its own ring or an inner one. `src/domain/` and
+  `src/application/` import no framework, database or HTTP library (no NestJS, Drizzle, `pg`, argon2,
+  class-validator). [`tests/architecture/`](tests/architecture) scans the source files and fails the
+  build when an import points outward.
+- **Ports and adapters:** a use case depends only on interfaces of `src/application/ports/`. Input
+  ports (`ports/in/`) are what the controllers call, all of them `IUseCase<TIn, TOut>`; output ports
+  (`ports/out/`) are what the use cases need, such as `IProgressRepository`, `IGameCatalog`,
+  `ITokenVerifier` or `IClock`. `src/infrastructure/` implements the output ports and
+  `src/presentation/http/` drives the input ports.
+- **Composition root:** [`src/main/`](src/main) is the only place that knows the concrete classes.
+  Each module (`auth.module.ts`, `progress.module.ts`, `leaderboard.module.ts`, `levels.module.ts`,
+  `games.module.ts`, `database.module.ts`) builds the adapters and the use cases with `useFactory` and
+  applies the aspects. The CLI scripts in `src/main/cli/` are composition roots too.
+
+![Clean Architecture layers](docs/diagrams/clean-architecture.svg)
+
+The class diagram, with the layers, the ports and the patterns, is
+[`docs/diagrams/class-diagram.svg`](docs/diagrams/class-diagram.svg) (open it to see it at full
+size). [`docs/diagrams/index.html`](docs/diagrams/index.html) shows both diagrams on one page.
+
+## Generic Design (Generic Engine)
+
+The game engine lives in the client. The API's counterpart is that one set of generic use cases,
+endpoints and tables serves every variant, with `gameId` as a parameter.
+
+**`IUseCase<TIn, TOut>`**: every use case has the same input port, the same as in the game client
+([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)):
+
+```ts
+export interface IUseCase<TIn, TOut> {
+  execute(input: TIn): Promise<TOut>;
+}
+```
+
+**`UseCaseDecorator<TIn, TOut, TInnerIn>`**: the base of every aspect
+([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)).
+It wraps any `IUseCase`, so one aspect serves every use case and every variant. `TInnerIn` lets an
+aspect hand the inner use case a different input than it receives, and defaults to `TIn`:
+
+```ts
+export abstract class UseCaseDecorator<TIn, TOut, TInnerIn = TIn> implements IUseCase<TIn, TOut> {
+  protected constructor(protected readonly inner: IUseCase<TInnerIn, TOut>) {}
+
+  abstract execute(input: TIn): Promise<TOut>;
+}
+```
+
+**`AuthenticatedRequest<TIn>` and `ActorRequest<TIn>`** wrap the input of any protected use case
+([`authenticated-request.ts`](src/application/ports/in/authenticated-request.ts),
+[`actor.ts`](src/application/ports/in/actor.ts)). A controller sends `{ accessToken, input }`;
+`AuthorizationDecorator` verifies the token and hands the use case `{ actor, input }`, so the caller
+always comes from a verified token and never from the request:
+
+```ts
+export interface AuthenticatedRequest<TIn> {
+  readonly accessToken: string;
+  readonly input: TIn;
+}
+
+export interface ActorRequest<TIn> {
+  readonly actor: Actor;
+  readonly input: TIn;
+}
+```
+
+**One generic level format**
+([`src/domain/levels/level-definition.ts`](src/domain/levels/level-definition.ts)): a common part
+for every variant (`id`, `gameId`, `number`, `difficulty`) plus `data`, the section specific to each
+`gameId`. `data` is any JSON object, stored in a `jsonb` column and returned unchanged; the game's
+level Builder interprets it. A variant can change its `data` without a change in the API.
+
+```json
+{ "id": "hexa-sort-4", "gameId": "hexa-sort", "number": 4, "difficulty": "medium", "data": { "goals": 4 } }
+```
+
+**`REGISTERED_GAMES`** ([`src/main/games.ts`](src/main/games.ts)) lists the variants the API serves.
+`hasLevels` is the only thing the use cases ask about a game; it decides whether the game has levels
+and which score its leaderboards rank. No code branches on a `gameId`:
+
+```ts
+export const REGISTERED_GAMES: readonly GameConfig[] = [
+  { id: 'hexa-lines', hasLevels: false },
+  { id: 'hexa-fit', hasLevels: true },
+  { id: 'hexa-sort', hasLevels: true },
+  { id: 'hexa-merge', hasLevels: false },
+];
+```
+
+**Adding a fifth variant** is one more line in that list: its progress, leaderboards and (when
+`hasLevels` is true) levels then work through the existing use cases, endpoints and tables.
+
+```ts
+  { id: 'hexa-twist', hasLevels: true },
+```
+
+How the generic engine works on the client side is in the
+[game repository's README](https://github.com/Andytxxn/UCAB-hexablock-game/tree/develop#generic-engine).
+
 ## Getting Started
 
 Prerequisites: Node.js 24.20 (see `.nvmrc`) and npm.
