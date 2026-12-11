@@ -310,7 +310,6 @@ They scan the source files, so they do not go through a Testing API.
 | `registeredGame`, `levelBasedGame` | 2.2, 2.3 and 2.4, through every "game not found" case |
 | The domain errors | The suite of the rule that raises each one |
 | `SystemClock`, `UuidIdGenerator` | Nothing: wrappers of the platform with no rule of their own |
-| `AppController`, `AppService` | Nothing: the scaffold's hello endpoint |
 | Controllers, DTOs, the error filter, the modules of `src/main/` | The end-to-end suites |
 
 ---

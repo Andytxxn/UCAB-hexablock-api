@@ -331,3 +331,11 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-09 15:43:14 UTC-04:00 · `chore/render-deployment` · session `cfbeeb52`
 
 > Apruebo el plan con A2 (db:migrate:prod con el migrador de drizzle-orm y npm prune --omit=dev tras el build), CORS_ORIGINS omitida y /health simple sin consultar la base. Sigue con todos los commits sin parar, salvo que algo falle o necesites otra decisión mía, y al final /open-pr.
+
+## 2026-12-10 21:15:48 UTC-04:00 · `develop` · session `a0049600`
+
+> /start-task chore remove nest template
+
+## 2026-12-10 21:16:42 UTC-04:00 · `chore/remove-nest-template` · session `a0049600`
+
+> Quita el AppController y el AppService de la plantilla de NestJS (el "Hello World" de GET /). Que GET / responda algo útil, por ejemplo { name, docs: "/docs", health: "/health" }, con su test e2e y en Swagger. Commits pequeños y /open-pr.
