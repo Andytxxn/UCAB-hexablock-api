@@ -1,11 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { BEARER_AUTH } from '../presentation/http/auth/bearer-auth';
+import { API_NAME } from '../presentation/http/root/root.controller';
 
 /** Serves Swagger UI at /docs and the OpenAPI document at /docs-json. */
 export function setupSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
-    .setTitle('HexaBlock Suite API')
+    .setTitle(API_NAME)
     .setDescription(
       'Users, progress, scores and level definitions for the four HexaBlock variants.',
     )
