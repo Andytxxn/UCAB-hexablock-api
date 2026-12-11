@@ -448,3 +448,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > <status>failed</status>
 > <summary>Background command "Start a control API instance on a fresh temporary folder" failed with exit code 255</summary>
 > </task-notification>
+
+## 2026-12-11 09:39:32 UTC-04:00 · `docs/readme-and-license` · session `6bfc6fee`
+
+> Sí, unifícalo: en "Wake the API" pon "about 50 seconds to a minute" y en la descripción también, para que digan lo mismo. Haz commit y push en esta misma rama.

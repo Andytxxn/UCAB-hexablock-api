@@ -31,7 +31,7 @@ argon2 and JWT, following Clean Architecture.
 <https://hexablock-api-q763.onrender.com/docs>
 
 > The API runs on Render's free plan, which puts it to sleep after 15 minutes without traffic. The
-> first request after that takes about 50 seconds while it wakes up; open
+> first request after that takes about 50 seconds to a minute while it wakes up; open
 > [`/health`](https://hexablock-api-q763.onrender.com/health) first and wait for `{"status":"ok"}`.
 
 ## Tech Stack
@@ -423,7 +423,7 @@ connections without TLS.
 #### Wake the API before using it
 
 A free web service **spins down after 15 minutes without traffic**, and the next request wakes it,
-which takes **about one minute** (migrations and levels run again, quickly, since nothing is pending).
+which takes **about 50 seconds to a minute** (migrations and levels run again, quickly, since nothing is pending).
 Before a demo or a play session:
 
 1. Open `https://<service>.onrender.com/health` in a browser, or run
