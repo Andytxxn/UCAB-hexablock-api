@@ -1,0 +1,24 @@
+{
+  "id": "hexa-fit-01",
+  "number": 1,
+  "difficulty": "easy",
+  "figure": [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1]
+  ],
+  "pieces": [
+    { "id": "a", "cells": [[0, 0]] },
+    {
+      "id": "b",
+      "cells": [
+        [0, 0],
+        [-1, 1],
+        [0, 1]
+      ]
+    }
+  ],
+  "parMoves": 2,
+  "parSeconds": 30
+}

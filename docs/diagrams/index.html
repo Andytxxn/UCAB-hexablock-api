@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HexaBlock Suite API: diagrams</title>
+  <style>
+    body { margin: 0; background: #ffffff; color: #1f1f1f; font-family: Arial, Helvetica, sans-serif; }
+    header, section { padding: 16px 24px; }
+    header { border-bottom: 1px solid #dddddd; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0 0 8px; font-size: 14px; color: #444444; }
+    nav a { margin-right: 16px; font-size: 14px; }
+    .frame { overflow-x: auto; border: 1px solid #dddddd; }
+    .frame img { display: block; max-width: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HexaBlock Suite API: diagrams</h1>
+    <p>Each SVG is both the image and its editable source. Open one on its own to zoom.</p>
+    <nav>
+      <a href="#layers">Clean Architecture layers</a>
+      <a href="#classes">Class diagram</a>
+    </nav>
+  </header>
+  <section id="layers">
+    <h2>Clean Architecture layers (DIA-03)</h2>
+    <p><a href="clean-architecture.svg">clean-architecture.svg</a>: the four concentric layers, the ports on the border of the use-case layer, and dependencies pointing inward.</p>
+    <div class="frame"><img src="clean-architecture.svg" width="1600" height="1200" alt="Clean Architecture layer diagram of the HexaBlock Suite API"></div>
+  </section>
+  <section id="classes">
+    <h2>Class diagram (DIA-02)</h2>
+    <p><a href="class-diagram.svg">class-diagram.svg</a>: entities, use cases, ports, aspects and adapters, with generics, relations, layers and patterns.</p>
+    <div class="frame"><img src="class-diagram.svg" width="2440" height="1300" alt="UML class diagram of the HexaBlock Suite API"></div>
+  </section>
+</body>
+</html>
