@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error';
+import { DomainError } from '../domain-error';
 
 /** A level definition breaks the rules of the common part (number, difficulty, data). */
 export class InvalidLevelError extends DomainError {

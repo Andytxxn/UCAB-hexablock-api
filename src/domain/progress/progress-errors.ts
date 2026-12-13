@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error';
+import { DomainError } from '../domain-error';
 
 // Same errors as the game client (UCAB-hexablock-game, src/domain/progress/progress-errors.ts), on top
 // of this repository's DomainError so the HTTP layer can map them.
