@@ -465,3 +465,7 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > El PR de develop a main va a fallar en el check "Every commit follows Conventional Commits" de .github/workflows/conventions.yml, porque incluye el commit 4580a12 "Decide project stack and update commands", hecho antes de que existieran los hooks y las convenciones. No se puede reescribir porque develop es una rama protegida.
 > Agrega en ese paso una lista explícita de commits anteriores a las convenciones que se saltan, solo con ese SHA completo, con un comentario que explique por qué. No cambies nada más del check ni los hooks locales. Verifica simulando el paso con git rev-list origin/main..origin/develop que ahora solo ese commit se salta y todos los demás pasan. Agrega una línea en AI_USAGE.md o actualiza la entrada que corresponda según CLAUDE.md. Commit con Conventional Commits y /open-pr.
 > </pasted_content id="e26b">
+
+## 2026-12-13 19:04:15 UTC-04:00 · `ci/allow-commit-before-conventions` · session `2cd65be8`
+
+> Sí, pon: "Andrea Torres: Found, before opening the release pull request, that the develop to main check would fail on her first commit, made before the conventions existed. Chose to exempt only that full SHA in the CI check, with the reason written next to it, instead of rewording history or bypassing the required checks; the local hooks stay unchanged."

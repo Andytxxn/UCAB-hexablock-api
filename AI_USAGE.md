@@ -52,6 +52,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Matias Leon: _Pending — to be completed by the author after reviewing the generated files._
   - Andrea Torres: after reviewing the first CI workflow, asked to add the end-to-end suite (`npm run test:e2e`) and to make `ci` a required check next to `conventions` in `scripts/setup-github.sh`.
+  - Andrea Torres: Found, before opening the release pull request, that the develop to main check would fail on her first commit, made before the conventions existed. Chose to exempt only that full SHA in the CI check, with the reason written next to it, instead of rewording history or bypassing the required checks; the local hooks stay unchanged.
 
 ### Entry 002 — Authentication module
 
