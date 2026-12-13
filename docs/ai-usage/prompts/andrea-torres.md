@@ -1,5 +1,7 @@
 # AI prompt log — Andrea Torres
 
+This log and [`andytxxn.md`](andytxxn.md) both belong to Andrea Torres: the hook names the file after git's `user.name`, which changed.
+
 Raw, automatic log of every prompt sent to Claude Code in this repository
 (written by `.claude/hooks/log-prompt.mjs`). Do not edit by hand. Curated entries live in `AI_USAGE.md`.
 
