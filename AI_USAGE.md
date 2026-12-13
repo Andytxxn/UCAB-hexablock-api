@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-api — HexaBlock Suite backend (REST API)
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-13
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -11,6 +11,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
 | Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams; README and licence; domain cleanup (no shared folder, numbered colours) |
+| Claude (claude.ai chat) (Anthropic) | Claude Opus 5.5 | Andrea Torres used it to plan the work, write the prompts for Claude Code and review the plans and pull requests before approving them. Those prompts are not logged automatically; they are summarised in the entries of the usage log |
 
 ## Usage Log
 
@@ -195,9 +196,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ## Critical Evaluation
 
-_To be completed before the final release._
-
-- **Approximate percentage of code written with AI assistance:**
+- **Approximate percentage of code written with AI assistance:** **137 of the 141 non-merge commits (97.2 %)** carry the `Co-Authored-By: Claude` trailer (96 with Claude Opus 5.5, 41 with Claude Fable 5.2), from 2026-11-12 to 2026-12-13, counted on `develop` at `983a25c`. Method: `git rev-list --no-merges --count HEAD` for the total, and the trailer searched in the body of each of those commits; the 27 merge commits are left out. The four commits without it are Andrea Torres' `Initial commit`, `Decide project stack and update commands`, `chore: scaffold nestjs app with clean architecture folders` and `ci: retrigger checks`. This measures commits made with AI assistance, not lines written by the AI. The team took the architecture decisions, reviewed every plan before any code and every pull request before merging, and tried the endpoints by hand in Swagger and from the app.
 - **Cases where the AI produced incorrect or suboptimal results, and how they were detected and fixed:**
   - 2026-11-21: the first version of the `commit-msg` hook let an invalid commit through on Windows when the output of git was piped (`git commit ... | head`). The verification run exposed it; fixed in `fix(git): keep hooks failing when their output pipe is closed`.
   - 2026-11-28: in the users schema commit the AI wrote the table before its test, against the TDD rule. It reported the deviation itself; the test was then shown to fail by removing the `lower(username)` index from the migration and to pass once restored.
@@ -208,4 +207,5 @@ _To be completed before the final release._
   - 2026-12-09: when the AI moved the tests of the API to the new test architecture it kept every existing test and added the new unit suites, so the same rules were tested up to four times (domain, use case, repository, HTTP) and the API ended with more tests than the game client: 429 runs. **Detected** by the team on reading the result, not by the AI. **Fixed** by removing what a lower level already stated, down to 307 runs, and by writing in `docs/TESTING.md` that each rule is stated once, at the lowest level that can prove it.
   - 2026-12-11: a Node script that moved README sections searched for `\n## AOP\n` in a file with CRLF line endings, found nothing and wrote an empty README. The AI saw it on the next check, restored the file from its last commit (nothing was lost) and redid the move with a script that normalises line endings and aborts when a marker is missing or the result shrinks.
   - 2026-12-13: for the domain cleanup the AI read the two numbers of `git rev-list --left-right --count` the wrong way round, took the branch it was on for one ahead of `develop` and made the changes on a base that was behind it (29 commits in the API, 5 in the game). **Detected** by the AI before committing, when it listed the open pull requests and found none. **Fixed** by saving the finished state in a ref, moving it onto the current `develop` and running every check again there before building the commits.
-- **Team reflection on the impact of AI on productivity and code quality:**
+- **Team reflection on the impact of AI on productivity and code quality:** AI greatly sped up our implementation, our tests and our deployment. Reviewing and correcting its plans before approving them saved us from design errors. It also worked the other way: when our request for the diagrams called something a Strategy that was not one (`ScoreCriterion`), the AI pointed it out and we corrected it (Entry 008). The AI sometimes skipped TDD or produced more tests than we needed. It reported some of those cases itself; others we only found by reading its work. As a team we acted as the auditor of what the AI did. It was our builder, putting up our ideas; we were the architects and engineers who evaluated its performance and steered it in the right direction.
+- **Known limitations:** see [Known Limitations](README.md#known-limitations) in the README.

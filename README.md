@@ -709,6 +709,23 @@ written.
 - [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/): the raw prompt log of each team member, written
   automatically by a Claude Code hook and committed with every change.
 
+## Known Limitations
+
+What we know the API does not do well today, and how we would improve it:
+
+- **The shape of a level's `data` is not validated per game.** The API accepts any JSON object in that
+  field, so a level that is malformed for its game is stored and served, and is only rejected in the app,
+  when it decodes it. *Improvement:* one validator per `gameId` in the API. It would be a Strategy, and the
+  first behavioural GoF pattern of the API, which has none today.
+- **The level files are copied in both repositories**: [`levels/`](levels/) here and `assets/levels/` in
+  `UCAB-hexablock-game`. At run time the source is the API, and the app's copy is the offline fallback. A
+  change to a level has to be made in both, and nothing warns us if we forget one. *Improvement:* a CI check
+  that fails when the two copies differ.
+- **The API runs on Render's free plan.** It goes to sleep after 15 minutes without traffic, so the next
+  request has to wait for it to wake up, and the free database expires 30 days after it was created (see
+  [Free plan limits](#free-plan-limits)). *Improvement:* a paid web service and database, which do not have
+  these two limits.
+
 ## Contributing
 
 The full guide is [`CONTRIBUTING.md`](CONTRIBUTING.md). The rules are enforced by local git hooks
