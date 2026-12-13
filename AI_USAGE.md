@@ -32,7 +32,7 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 
 ### Entry 001 — Agentic harness and project setup
 
-- **Dates:** 2026-11-21 → 2026-11-28 · **Authors:** Matias Leon, Andrea Torres · **Branches / PRs:** `chore/project-harness` (#1), `docs/solution-first-approach` (#3), `docs/testing-guidelines` (#4), `chore/condense-ai-usage`, `docs/project-spec`, `chore/ci-and-cleanup`
+- **Dates:** 2026-11-21 → 2026-12-13 · **Authors:** Matias Leon, Andrea Torres · **Branches / PRs:** `chore/project-harness` (#1), `docs/solution-first-approach` (#3), `docs/testing-guidelines` (#4), `chore/condense-ai-usage`, `docs/project-spec`, `chore/ci-and-cleanup`, `ci/allow-commit-before-conventions`
 - **Task:** Prepare both repositories so the team can work with Claude Code under shared rules (git conventions, pull requests, testing, AI usage documentation) before any stack is chosen, plus a first design proposal to discuss.
 - **Tool:** Claude Code — Claude Fable 5.2, Claude Opus 5.5
 - **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md) and [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
@@ -41,12 +41,14 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - 2026-11-22: add the TDD and testing rules of statement section 3.6 to `CLAUDE.md`, and keep `AI_USAGE.md` short by grouping entries by main use instead of by session.
   - 2026-11-28: write `docs/SPEC.md` with every requirement of the statement (features, generics, SOLID, patterns, AOP, tests, deliverables) and make `CLAUDE.md` point agents to it.
   - 2026-11-28: stop tracking `tsconfig.build.tsbuildinfo`, add `.nvmrc` (24.20), add a CI workflow running `npm ci`, lint, test and build on every pull request, and fill in the commands in `CLAUDE.md`, in small commits.
+  - 2026-12-13: make the commit check of `conventions.yml` skip, by full SHA and with a comment explaining why, the one commit made before the conventions (`4580a12`), which would fail the `develop` to `main` pull request; change nothing else and verify by simulating the step.
 - **Result obtained:**
   - `.githooks/` (commit-msg, pre-commit, pre-push), `.claude/` (prompt-logging and git guard hooks, `/start-task`, `/open-pr`), `.github/workflows/conventions.yml`, the PR template, `CLAUDE.md`, `CONTRIBUTING.md`, `scripts/setup-github.sh` and this file.
   - [`docs/SOLUTION_FIRST_APPROACH.md`](docs/SOLUTION_FIRST_APPROACH.md): proposed layers, ports, patterns, how to add a fifth variant, open questions. Nothing in it is decided.
   - "Testing (TDD)" section in `CLAUDE.md`; this grouped entry format and the matching `/open-pr` instructions.
   - [`docs/SPEC.md`](docs/SPEC.md): the requirements by statement section, each with an id, plus the points the statement leaves to the team; a "Specification" section in `CLAUDE.md`.
   - `.github/workflows/ci.yml` (Node from `.nvmrc`, npm cache), `.nvmrc`, `*.tsbuildinfo` in `.gitignore`, lint/test/run commands in `CLAUDE.md`.
+  - An explicit list with that single SHA in the commit check of `conventions.yml`. Simulated on `origin/main..origin/develop`: of 146 commits only that one is skipped and the rest pass; with the list empty the step fails on it, as before.
 - **Team modifications:**
   - Matias Leon: _Pending — to be completed by the author after reviewing the generated files._
   - Andrea Torres: after reviewing the first CI workflow, asked to add the end-to-end suite (`npm run test:e2e`) and to make `ci` a required check next to `conventions` in `scripts/setup-github.sh`.
