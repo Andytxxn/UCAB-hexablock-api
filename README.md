@@ -1,9 +1,313 @@
-# UCAB-hexablock-api
+# HexaBlock Suite API
 
-REST API of HexaBlock Suite: users, progress, scores and level definitions for the four variants
-(Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge). The game client lives in `UCAB-hexablock-game`.
+[![CI](https://github.com/Andytxxn/UCAB-hexablock-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Andytxxn/UCAB-hexablock-api/actions/workflows/ci.yml)
+[![Unit tests](https://img.shields.io/badge/tests-unit-blue)](tests/unit)
+[![Integration tests](https://img.shields.io/badge/tests-integration-blue)](tests/integration)
+[![E2E tests](https://img.shields.io/badge/tests-e2e-blue)](tests/e2e)
+[![Contract tests](https://img.shields.io/badge/tests-contract%20%28Pact%29-blue)](tests/contract)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Built with TypeScript, NestJS, Drizzle ORM (PostgreSQL / PGlite), argon2 and JWT.
+## Description
+
+The backend of **HexaBlock Suite**, a mobile suite of four hexagonal puzzle games: Hexa Lines, Hexa
+Fit, Hexa Sort and Hexa Merge. The game client lives in
+[`UCAB-hexablock-game`](https://github.com/Andytxxn/UCAB-hexablock-game); this repository is its REST
+API.
+
+It gives the four games one shared backend:
+
+- **Accounts:** registration and login with JWT access tokens.
+- **Progress:** one progress entry per player and game, synchronised between the device and the server
+  without losing anything.
+- **Leaderboards:** per game, and per level for the level-based games (Hexa Fit, Hexa Sort).
+- **Level definitions:** one generic level format for every variant, so levels can be added or changed
+  without an app update.
+
+Every endpoint is parameterised by `gameId`: no use case, endpoint or table is duplicated per game.
+It is written in TypeScript with NestJS, Drizzle ORM over PostgreSQL (PGlite in development and tests),
+argon2 and JWT, following Clean Architecture.
+
+**Live API:** <https://hexablock-api-q763.onrender.com> · **Swagger UI:**
+<https://hexablock-api-q763.onrender.com/docs>
+
+> The API runs on Render's free plan, which puts it to sleep after 15 minutes without traffic. The
+> first request after that takes about 50 seconds to a minute while it wakes up; open
+> [`/health`](https://hexablock-api-q763.onrender.com/health) first and wait for `{"status":"ok"}`.
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Language and runtime | TypeScript (strict), Node.js 24.20 (`.nvmrc`), npm |
+| Framework | NestJS 12 (`@nestjs/core`, `@nestjs/platform-express`) |
+| Persistence | PostgreSQL through `pg`, [PGlite](https://pglite.dev/) (embedded PostgreSQL) in development and tests, Drizzle ORM, drizzle-kit for migrations |
+| Security | argon2 (argon2id password hashes), `@nestjs/jwt` (HS256 access tokens) |
+| Validation | class-validator, class-transformer |
+| API documentation | `@nestjs/swagger` (Swagger UI and OpenAPI) |
+| Testing | Jest, ts-jest, supertest, `@nestjs/testing`, Pact (`@pact-foundation/pact`) |
+| Code quality | oxlint (type-aware, with oxlint-tsgolint), Prettier |
+| CI and deployment | GitHub Actions, Render (Blueprint in `render.yaml`) |
+
+## Architecture
+
+The API follows **Clean Architecture** in four rings, each one a folder of `src/`:
+
+| Ring | Folder | What it holds |
+| --- | --- | --- |
+| Entities | [`src/domain/`](src/domain) | The business rules: `User`, `PlayerProgress` and its merge rule, `LevelDefinition`, the ranking (`rankScores`), value objects and domain errors |
+| Use cases | [`src/application/`](src/application) | The use cases (`use-cases/`), their input ports (`ports/in/`), the output ports they need (`ports/out/`) and the aspects (`aspects/`) |
+| Interface adapters | [`src/presentation/http/`](src/presentation/http), [`src/infrastructure/`](src/infrastructure) | HTTP controllers, DTOs and the error filter; the adapters of the output ports: Drizzle repositories, argon2, JWT, clock, id generator, level files |
+| Frameworks and drivers | [`src/main/`](src/main) | The composition root: NestJS modules that bind every port to its adapter and wrap the use cases in their aspects, plus the CLI scripts |
+
+- **Dependency rule:** a file imports only its own ring or an inner one. `src/domain/` and
+  `src/application/` import no framework, database or HTTP library (no NestJS, Drizzle, `pg`, argon2,
+  class-validator). [`tests/architecture/`](tests/architecture) scans the source files and fails the
+  build when an import points outward.
+- **Ports and adapters:** a use case depends only on interfaces of `src/application/ports/`. Input
+  ports (`ports/in/`) are what the controllers call, all of them `IUseCase<TIn, TOut>`; output ports
+  (`ports/out/`) are what the use cases need, such as `IProgressRepository`, `IGameCatalog`,
+  `ITokenVerifier` or `IClock`. `src/infrastructure/` implements the output ports and
+  `src/presentation/http/` drives the input ports.
+- **Composition root:** [`src/main/`](src/main) is the only place that knows the concrete classes.
+  Each module (`auth.module.ts`, `progress.module.ts`, `leaderboard.module.ts`, `levels.module.ts`,
+  `games.module.ts`, `database.module.ts`) builds the adapters and the use cases with `useFactory` and
+  applies the aspects. The CLI scripts in `src/main/cli/` are composition roots too.
+
+![Clean Architecture layers](docs/diagrams/clean-architecture.svg)
+
+The class diagram, with the layers, the ports and the patterns, is
+[`docs/diagrams/class-diagram.svg`](docs/diagrams/class-diagram.svg) (open it to see it at full
+size). [`docs/diagrams/index.html`](docs/diagrams/index.html) shows both diagrams on one page.
+
+## Generic Design (Generic Engine)
+
+The game engine lives in the client. The API's counterpart is that one set of generic use cases,
+endpoints and tables serves every variant, with `gameId` as a parameter.
+
+**`IUseCase<TIn, TOut>`**: every use case has the same input port, the same as in the game client
+([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)):
+
+```ts
+export interface IUseCase<TIn, TOut> {
+  execute(input: TIn): Promise<TOut>;
+}
+```
+
+**`UseCaseDecorator<TIn, TOut, TInnerIn>`**: the base of every aspect
+([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)).
+It wraps any `IUseCase`, so one aspect serves every use case and every variant. `TInnerIn` lets an
+aspect hand the inner use case a different input than it receives, and defaults to `TIn`:
+
+```ts
+export abstract class UseCaseDecorator<TIn, TOut, TInnerIn = TIn> implements IUseCase<TIn, TOut> {
+  protected constructor(protected readonly inner: IUseCase<TInnerIn, TOut>) {}
+
+  abstract execute(input: TIn): Promise<TOut>;
+}
+```
+
+**`AuthenticatedRequest<TIn>` and `ActorRequest<TIn>`** wrap the input of any protected use case
+([`authenticated-request.ts`](src/application/ports/in/authenticated-request.ts),
+[`actor.ts`](src/application/ports/in/actor.ts)). A controller sends `{ accessToken, input }`;
+`AuthorizationDecorator` verifies the token and hands the use case `{ actor, input }`, so the caller
+always comes from a verified token and never from the request:
+
+```ts
+export interface AuthenticatedRequest<TIn> {
+  readonly accessToken: string;
+  readonly input: TIn;
+}
+
+export interface ActorRequest<TIn> {
+  readonly actor: Actor;
+  readonly input: TIn;
+}
+```
+
+**One generic level format**
+([`src/domain/levels/level-definition.ts`](src/domain/levels/level-definition.ts)): a common part
+for every variant (`id`, `gameId`, `number`, `difficulty`) plus `data`, the section specific to each
+`gameId`. `data` is any JSON object, stored in a `jsonb` column and returned unchanged; the game's
+level Builder interprets it. A variant can change its `data` without a change in the API.
+
+```json
+{ "id": "hexa-sort-4", "gameId": "hexa-sort", "number": 4, "difficulty": "medium", "data": { "goals": 4 } }
+```
+
+**`REGISTERED_GAMES`** ([`src/main/games.ts`](src/main/games.ts)) lists the variants the API serves.
+`hasLevels` is the only thing the use cases ask about a game; it decides whether the game has levels
+and which score its leaderboards rank. No code branches on a `gameId`:
+
+```ts
+export const REGISTERED_GAMES: readonly GameConfig[] = [
+  { id: 'hexa-lines', hasLevels: false },
+  { id: 'hexa-fit', hasLevels: true },
+  { id: 'hexa-sort', hasLevels: true },
+  { id: 'hexa-merge', hasLevels: false },
+];
+```
+
+**Adding a fifth variant** is one more line in that list: its progress, leaderboards and (when
+`hasLevels` is true) levels then work through the existing use cases, endpoints and tables.
+
+```ts
+  { id: 'hexa-twist', hasLevels: true },
+```
+
+How the generic engine works on the client side is in the
+[game repository's README](https://github.com/Andytxxn/UCAB-hexablock-game/tree/develop#generic-engine).
+
+## Design Patterns
+
+| Pattern | Category | Where | What it is for |
+| --- | --- | --- | --- |
+| Decorator | Structural (GoF) | [`UseCaseDecorator`](src/application/aspects/use-case-decorator.ts), [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts), [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts), [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Add authentication, role checks and caching to a use case at composition time, without changing the use case. Each aspect implements the same `IUseCase` as what it wraps (see [AOP](#aop)) |
+| Adapter | Structural (GoF) | [`Argon2PasswordHasher`](src/infrastructure/security/argon2-password-hasher.ts), [`JwtTokenService`](src/infrastructure/security/jwt-token-service.ts), [`DrizzleProgressRepository`](src/infrastructure/persistence/drizzle-progress.repository.ts), [`ConfiguredGameCatalog`](src/infrastructure/games/configured-game-catalog.ts), [`SystemClock`](src/infrastructure/system/system-clock.ts) | Expose an external library (argon2, `@nestjs/jwt`, Drizzle, the system clock) or the configuration through a port of the application, so the use cases never see the library |
+| Repository | Persistence pattern (not GoF) | Ports in [`src/application/ports/out/`](src/application/ports/out) (`IUserRepository`, `IProgressRepository`, `ILevelRepository`), implemented in [`src/infrastructure/persistence/`](src/infrastructure/persistence) | The use cases load and store domain objects (`User`, `PlayerProgress`, `LevelDefinition`) without knowing tables or SQL. Unit tests use in-memory fakes of the same ports |
+| Static factory method | Creational | [`User.register` / `User.restore`](src/domain/user/user.ts), [`LevelDefinition.create`](src/domain/levels/level-definition.ts), [`PlayerProgress.create` / `PlayerProgress.empty`](src/domain/progress/player-progress.ts) | Private constructors: a domain object is built only through a named factory that validates it (`create`), states the intent (`register` always gives a `player`) or rebuilds a stored one (`restore`) |
+| Composition Root and dependency injection | Architectural (not GoF) | [`src/main/`](src/main) (`*.module.ts` with `useFactory`, CLI scripts in `src/main/cli/`) | The one place that chooses the concrete adapters and wraps the use cases in their aspects. Everything else receives its dependencies through the constructor |
+| Singleton | Creational | [`DatabaseModule`](src/main/database.module.ts) and every provider of `src/main/` | Singleton scope managed by the NestJS DI container, not the classic static Singleton: NestJS builds each provider once per application, so the API shares one database connection, one game catalog and one leaderboard cache |
+
+Builder, the other creational pattern the statement proposes for levels, belongs to the game: the
+API stores a level's `data` without interpreting it.
+
+The API has no behavioural GoF pattern; the behavioural patterns (such as Strategy and Observer)
+live in the game engine. See the
+[game repository's README](https://github.com/Andytxxn/UCAB-hexablock-game).
+
+## SOLID Principles
+
+### Single Responsibility (SRP)
+
+Each aspect has one reason to change. Checking the role is
+[`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts), separate from verifying the
+token ([`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts)) and from the use
+case that saves the level, which contains neither:
+
+```ts
+// src/application/aspects/require-role-decorator.ts
+execute({ actor, input }: ActorRequest<TIn>): Promise<TOut> {
+  if (actor.role !== this.role) {
+    return Promise.reject(new ForbiddenError());
+  }
+  return this.inner.execute(input);
+}
+```
+
+### Open/Closed (OCP)
+
+A new variant extends the API without modifying it: it is one more entry in
+[`REGISTERED_GAMES`](src/main/games.ts), and no use case, controller or table changes. The same
+holds for behaviour: the role check was added to saving a level by wrapping the use case in the
+composition root, without editing `AuthorizationDecorator` or `SaveLevelUseCase`:
+
+```ts
+// src/main/levels.module.ts
+new AuthorizationDecorator(
+  new RequireRoleDecorator(new SaveLevelUseCase(games, levels), 'admin'),
+  tokens,
+),
+```
+
+### Liskov Substitution (LSP)
+
+A decorator implements the same `IUseCase<TIn, TOut>` as the use case it wraps, so it can take its
+place without the caller noticing. The leaderboard controller depends only on an `IUseCase`; the
+composition root gives it `Authorization(Caching(GetLeaderboard))`, and `CachingDecorator` stands in
+for `GetLeaderboardUseCase` with the same input and output:
+
+```ts
+// src/presentation/http/leaderboard/leaderboard.controller.ts
+type ProtectedGetLeaderboard = IUseCase<
+  AuthenticatedRequest<GetLeaderboardInput>,
+  readonly LeaderboardEntry[]
+>;
+
+// src/main/leaderboard.module.ts
+new AuthorizationDecorator(
+  new CachingDecorator(new GetLeaderboardUseCase(games, leaderboard), clock, {
+    keyOf: leaderboardKey,
+    ttlMs: LEADERBOARD_CACHE_TTL_MS,
+    maxEntries: LEADERBOARD_CACHE_MAX_ENTRIES,
+  }),
+  tokens,
+),
+```
+
+### Interface Segregation (ISP)
+
+Issuing and verifying tokens are two ports. `LoginUseCase` only issues tokens and the authorization
+aspect only verifies them, so neither depends on a method it does not use, even though one adapter,
+[`JwtTokenService`](src/infrastructure/security/jwt-token-service.ts), implements both:
+
+```ts
+// src/application/ports/out/token-service.port.ts
+export interface ITokenService {
+  issue(claims: TokenClaims): Promise<string>;
+}
+
+// src/application/ports/out/token-verifier.port.ts
+export interface ITokenVerifier {
+  verify(token: string): Promise<TokenClaims | null>;
+}
+```
+
+### Dependency Inversion (DIP)
+
+Use cases depend on ports, never on a database or a framework. `SyncProgressUseCase` receives an
+`IGameCatalog` and an `IProgressRepository`; the composition root gives it the Drizzle adapter, and
+the unit tests an in-memory fake:
+
+```ts
+// src/application/use-cases/sync-progress.use-case.ts
+export class SyncProgressUseCase implements ISyncProgressUseCase {
+  constructor(
+    private readonly games: IGameCatalog,
+    private readonly progress: IProgressRepository,
+  ) {}
+```
+
+## AOP
+
+Cross-cutting concerns are decorators over the use cases (Decorator pattern), with no AOP library.
+Every use case implements the generic `IUseCase<TIn, TOut>`
+([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)), and every aspect
+extends `UseCaseDecorator` ([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)),
+so an aspect wraps any use case, and so all four variants, without changes. The names match the game
+client's.
+
+The strategy rests on SOLID rather than on a library:
+
+- **SRP:** each aspect handles one concern, and the use cases contain none: no token, role, cache or
+  logging code in business code.
+- **OCP:** an aspect is added by wrapping a use case in the composition root; neither the use case nor
+  the other aspects are edited.
+- **LSP:** an aspect is itself an `IUseCase<TIn, TOut>`, so the controller cannot tell a wrapped use
+  case from a bare one (see [SOLID Principles](#liskov-substitution-lsp)).
+- **DIP:** the aspects depend on ports (`ITokenVerifier`, `IClock`), so they are unit tested over a
+  fake use case with fake ports.
+
+| Aspect | Where | What it does |
+| --- | --- | --- |
+| Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
+| Role authorization | [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts) | Runs the wrapped use case only when the actor has the required role; otherwise it throws `ForbiddenError` (`403`) and the use case does not run. It hands the wrapped use case only the input, not the actor, so that use case does not depend on who called it |
+| Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
+
+The aspects are applied in the composition roots
+([`src/main/progress.module.ts`](src/main/progress.module.ts),
+[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts),
+[`src/main/levels.module.ts`](src/main/levels.module.ts)), so the use cases contain no
+authentication, role or caching code and the controllers only pass the raw token on. The leaderboard is
+`Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
+never reaches the cache. The cache key is the game, level and limit, without the caller, because every
+player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.
+
+Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorization is outermost: it
+turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
+at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
+aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
+`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, `npm run db:levels` runs it
+directly, without the aspects. The level reads are public and run unwrapped.
 
 ## Getting Started
 
@@ -74,13 +378,20 @@ Both use the same database settings as the API (`DATABASE_URL`, or the PGlite fo
   the new role; a token issued before keeps the old role until it expires. There is no HTTP endpoint
   for this: changing roles needs access to the database.
 
-## Deployment (Render)
+> **With PGlite, stop the API before running `user:set-role`.** A PGlite folder is meant for one
+> process at a time. Tried on a throwaway folder with the API running: `user:set-role` reported
+> success, but the running API kept its own copy and still issued tokens with the old role; after the
+> API also wrote (a registration), the folder was corrupted and the API failed on its next start with
+> `PGlite failed to initialize properly`. `db:levels` opens the database the same way, so stop the API
+> for it too. With `DATABASE_URL` (PostgreSQL) this does not apply.
+
+### Deployment (Render)
 
 [`render.yaml`](render.yaml) is a [Render Blueprint](https://render.com/docs/blueprint-spec) for the
 free plan: a Node web service `hexablock-api` and a Render Postgres database `hexablock-db`, both in
 the `oregon` region so the API reaches the database through its internal URL.
 
-### Deploy
+#### Deploy
 
 1. Push the branch to deploy (usually `main`) to GitHub.
 2. In the [Render Dashboard](https://dashboard.render.com/), choose **New > Blueprint**, connect the
@@ -109,10 +420,10 @@ The internal connection needs no SSL. To reach the database from your own machin
 the database page with `?sslmode=require` appended, as `DATABASE_URL` in `.env`: Render rejects external
 connections without TLS.
 
-### Wake the API before using it
+#### Wake the API before using it
 
 A free web service **spins down after 15 minutes without traffic**, and the next request wakes it,
-which takes **about one minute** (migrations and levels run again, quickly, since nothing is pending).
+which takes **about 50 seconds to a minute** (migrations and levels run again, quickly, since nothing is pending).
 Before a demo or a play session:
 
 1. Open `https://<service>.onrender.com/health` in a browser, or run
@@ -120,7 +431,7 @@ Before a demo or a play session:
 2. Wait until it answers `{"status":"ok"}`. Until then the app's requests may time out.
 3. Use the app: the API stays awake while it gets requests at least every 15 minutes.
 
-### Free plan limits
+#### Free plan limits
 
 - One free instance (0.1 CPU, 512 MB) and 750 instance hours per workspace and month; a spun-down
   service uses none.
@@ -132,24 +443,34 @@ Before a demo or a play session:
 
 ## Running Tests
 
+No database server is needed: every suite runs over in-memory PGlite.
+
 ```sh
-npm test            # unit and integration (in-memory PGlite)
-npm run test:e2e    # HTTP end-to-end tests with supertest over in-memory PGlite
-npm run lint
+npm test              # unit, integration, contract and architecture suites
+npm run test:e2e      # HTTP end-to-end suites (supertest over the real app)
+npm run test:cov      # npm test with a coverage report in coverage/
+npm run test:watch    # npm test again on every change
+npm run lint          # oxlint, type-aware, over src/ and tests/
 ```
 
-Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
-written is in `docs/TESTING.md`, and every suite with its tests is in `docs/TEST_PLAN.md`. It is the same
-test architecture as the game client.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `npm run lint`, `npm test`,
+`npm run test:e2e` and `npm run build` on every pull request into `develop` or `main`; a red step
+blocks the merge.
 
-| Folder | What it holds | Suites | Tests |
-| --- | --- | --- | --- |
-| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | 4 | 37 |
-| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | 5 | 59 |
-| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | 14 | 76 |
-| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | 7 | 48 |
-| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | 1 | 1 |
-| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | 2 | 14 |
+Every test is under `tests/`; `src/` holds no test file and Jest looks only in `tests/`. How tests are
+written is in [`docs/TESTING.md`](docs/TESTING.md), and every suite with its tests is in
+[`docs/TEST_PLAN.md`](docs/TEST_PLAN.md). It is the same test architecture as the game client.
+
+| Folder | What it holds | Command | Suites | Tests |
+| --- | --- | --- | --- | --- |
+| `tests/unit/domain/` | One suite per aggregate: the user account, a player's progress, the ranking, a level definition | `npm test` | 4 | 53 |
+| `tests/unit/application/` | The use cases by business area (accounts, progress sync, leaderboards, levels) and the aspects | `npm test` | 5 | 75 |
+| `tests/integration/` | The real adapters: repositories over in-memory PGlite, password hashing, access tokens, level files, settings | `npm test` | 14 | 82 |
+| `tests/contract/` | Provider verification of the game client's Pact contract: its 14 interactions replayed against the real app | `npm test` | 1 | 1 |
+| `tests/architecture/` | The dependency rule and the separation of tests, by scanning the source files | `npm test` | 2 | 22 |
+| `tests/e2e/` | The HTTP endpoints of the real app over in-memory PGlite, with supertest: wiring, who may call, error responses, request validation, separation by game | `npm run test:e2e` | 8 | 77 |
+
+Test counts are the runs Jest reports, `it.each` rows included.
 
 A unit test is the specification of one business rule and has three levels:
 
@@ -161,7 +482,7 @@ A unit test is the specification of one business rule and has three levels:
 
 ```ts
 it('should_store_the_merge_when_the_player_already_had_progress', async () => {
-  // Arrange: the backend has more stars on level 1; the device has a better score
+  // Arrange: the backend has more stars on level 1; the device has a better score and a level 2
   const progress = new ProgressSyncTestAPI().givenThePlayerHasStored('hexa-fit', {
     highScore: 0,
     records: [{ number: 1, stars: 3, bestScore: 100, completed: true }],
@@ -170,14 +491,22 @@ it('should_store_the_merge_when_the_player_already_had_progress', async () => {
   // Act
   await progress.whenThePlayerSyncs('hexa-fit', {
     highScore: 0,
-    records: [{ number: 1, stars: 1, bestScore: 900, completed: true }],
+    records: [
+      { number: 1, stars: 1, bestScore: 900, completed: true },
+      { number: 2, stars: 2, bestScore: 200, completed: false },
+    ],
   });
 
   // Assert
-  progress.thenTheAnswerIs('hexa-fit', {
+  const merged = {
     highScore: 0,
-    records: [{ number: 1, stars: 3, bestScore: 900, completed: true }],
-  });
+    records: [
+      { number: 1, stars: 3, bestScore: 900, completed: true },
+      { number: 2, stars: 2, bestScore: 200, completed: false },
+    ],
+  };
+  progress.thenTheAnswerIs('hexa-fit', merged);
+  await progress.thenTheProgressStoredIs('hexa-fit', merged);
 });
 ```
 
@@ -365,33 +694,62 @@ Every error has the same body:
 `code` is stable and meant for the client to branch on; `message` is human-readable and may change.
 Unexpected failures answer `500` with code `INTERNAL_ERROR` and no internal details.
 
-## AOP
+## AI Usage Documentation
 
-Cross-cutting concerns are decorators over the use cases (Decorator pattern), with no AOP library.
-Every use case implements the generic `IUseCase<TIn, TOut>`
-([`src/application/ports/in/use-case.ts`](src/application/ports/in/use-case.ts)), and every aspect
-extends `UseCaseDecorator` ([`src/application/aspects/use-case-decorator.ts`](src/application/aspects/use-case-decorator.ts)),
-so an aspect wraps any use case, and so all four variants, without changes. The names match the game
-client's.
+The team uses **Claude Code** (Anthropic), with the models Claude Fable 5.2 and Claude Opus 5.5, as
+an implementation and consultation tool. It has helped set up the repository harness (git hooks, CI,
+prompt logging), write the specification and testing rules, implement the authentication, progress,
+leaderboard and level modules test first, deploy to Render, rewrite the test suite with Pact
+verification, and draw the architecture diagrams. Architecture, generics, patterns and principles
+are team decisions: the AI proposes plans and options, and the team reviews them before any code is
+written.
 
-| Aspect | Where | What it does |
-| --- | --- | --- |
-| Authorization | [`AuthorizationDecorator`](src/application/aspects/authorization-decorator.ts) | Verifies the access token through the `ITokenVerifier` port and runs the wrapped use case with the actor of that token; without a valid token it throws `NotAuthenticatedError` (`401`) and the use case does not run |
-| Role authorization | [`RequireRoleDecorator`](src/application/aspects/require-role-decorator.ts) | Runs the wrapped use case only when the actor has the required role; otherwise it throws `ForbiddenError` (`403`) and the use case does not run. It hands the wrapped use case only the input, not the actor, so that use case does not depend on who called it |
-| Result cache | [`CachingDecorator`](src/application/aspects/caching-decorator.ts) | Serves the result of the wrapped use case for a time to live, measured with the `IClock` port. Concurrent calls with the same key run the use case once, failures are never cached and at most `maxEntries` keys are kept. The key function says which inputs share a result |
+- [`AI_USAGE.md`](AI_USAGE.md): the tools and their role, one log entry per main use (task, prompts,
+  result, team modifications) and the critical evaluation.
+- [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/): the raw prompt log of each team member, written
+  automatically by a Claude Code hook and committed with every change.
 
-The aspects are applied in the composition roots
-([`src/main/progress.module.ts`](src/main/progress.module.ts),
-[`src/main/leaderboard.module.ts`](src/main/leaderboard.module.ts),
-[`src/main/levels.module.ts`](src/main/levels.module.ts)), so the use cases contain no
-authentication, role or caching code and the controllers only pass the raw token on. The leaderboard is
-`Authorization(Caching(GetLeaderboard))`: authorization is outermost, so a caller without a valid token
-never reaches the cache. The cache key is the game, level and limit, without the caller, because every
-player sees the same ranking; the time to live is 30 seconds. The cache lives in each API process.
+## Contributing
 
-Saving a level is `Authorization(RequireRole('admin', SaveLevel))`. Authorization is outermost: it
-turns the token into an actor, so a caller without a valid token is a `401` before its role is looked
-at, and a `player` is a `403` before the use case runs. The role aspect is separate from the token
-aspect (each has one reason to change), and adding it changed neither `AuthorizationDecorator` nor
-`SaveLevelUseCase`. Because `SaveLevelUseCase` never sees the actor, `npm run db:levels` runs it
-directly, without the aspects. The level reads are public and run unwrapped.
+The full guide is [`CONTRIBUTING.md`](CONTRIBUTING.md). The rules are enforced by local git hooks
+(`.githooks/`), by Claude Code hooks (`.claude/`) and by CI.
+
+**Branches.** `main` holds releases and `develop` is the integration branch; both are protected and
+change only through pull requests.
+
+```
+<type>/<kebab-case-description>  →  develop  →  main
+```
+
+Working branches start from `develop`, with a type of `feature`, `fix`, `docs`, `chore`, `refactor`,
+`test` or `ci` (for example `feature/leaderboard`). Only `develop` can be merged into `main`. In Claude
+Code, `/start-task` creates the branch from an up-to-date `develop`.
+
+**Commits.** [Conventional Commits](https://www.conventionalcommits.org), in English:
+`type(scope): description`, lowercase start, no final period, at most 100 characters, one logical
+change per commit.
+
+```
+feat(leaderboard): add get leaderboard use case
+feat(auth): add role authorization aspect
+test(levels): serve official level data unchanged over http
+chore(license): add the mit license
+```
+
+These are real commits of this repository.
+
+**Pull requests.**
+
+1. Push the branch and open a pull request into `develop` (in Claude Code: `/open-pr`, which also
+   drafts the `AI_USAGE.md` entry).
+2. The title is a Conventional Commit subject; fill in the template checklist.
+3. Two checks are required before merging: **`conventions`** (branch flow, PR title and every commit
+   message, [`.github/workflows/conventions.yml`](.github/workflows/conventions.yml)) and **`ci`**
+   (lint, tests, end-to-end tests and build, [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+4. `develop` is merged into `main` through a pull request titled `chore(release): <version>`.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Andrea Torres, Matias Leon, Isabella
+Napolitano.
+

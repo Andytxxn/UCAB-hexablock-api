@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-api — HexaBlock Suite backend (REST API)
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-11
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams; README and licence |
 
 ## Usage Log
 
@@ -163,6 +163,21 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: Specified both diagrams (components, generics, relations, patterns, composition note) and the format: hand-written SVG in `docs/diagrams/` plus an `index.html`. Reviewed the list of elements before any drawing and chose: leave Strategy out (the mandatory Strategy lives in the game engine), label `create`/`restore`/`empty` as "Static factory method" instead of GoF Factory Method, and draw `RegisterUser` and `Login` with their real ports `IRegisterUserUseCase` and `ILoginUseCase`.
 
+### Entry 009 — README and licence
+
+- **Dates:** 2026-12-11 → 2026-12-11 · **Authors:** Andrea Torres · **Branches / PRs:** `docs/readme-and-license`
+- **Task:** Complete `README.md` with every section of statement section 6.1 (DOC-01..DOC-12), taken only from the code and the docs, and add the MIT licence.
+- **Tool:** Claude Code — Claude Opus 5.5
+- **Prompts** (literal text in [`docs/ai-usage/prompts/andrea-torres.md`](docs/ai-usage/prompts/andrea-torres.md)):
+  - 2026-12-11: read the README, `CLAUDE.md`, the spec, the testing docs, `AI_USAGE.md`, `CONTRIBUTING.md`, `package.json`, the workflows and `src/`, then plan the README sections in a given order (badges, description with the Render URL, tech stack, architecture with the diagrams, generic design, patterns without Strategy, SOLID with real code, AOP, getting started, tests, API, AI usage, contributing, licence) plus an MIT `LICENSE`, inventing nothing; verify links and code examples, small commits, then `/open-pr`.
+  - 2026-12-11: approve the plan: state that the API has no behavioural GoF pattern, verify the PGlite `user:set-role` note on a temporary folder before writing it, use the decorators as the LSP example, describe Singleton as the NestJS DI container's scope, and log this as entry 009.
+- **Result obtained:**
+  - A plan with the source of every section and five findings: no behavioural GoF pattern in the API (PAT-01), the PGlite note not documented anywhere, stale test counts (26 suites / 233 tests and 8 / 77 e2e), `package.json` already `UNLICENSED`, and the DOC-04 "Generic Engine" title.
+  - The PGlite check on throwaway folders: with the API running, `user:set-role` reported success but the API kept the old role, and after a concurrent write the folder no longer opened (`PGlite failed to initialize properly`); a control run without the script survived a hard stop. The note in the README states only that.
+  - `LICENSE`, `"license": "MIT"` in `package.json` and its lockfile, and the README rewritten in seven small commits; 54 relative links and anchors checked, every TypeScript snippet compared line by line with `src/`, and a stale test example in the README brought back in line with its suite. Two claims of the request were not written because they are false: `docs/EXTENSIBILITY.md` does not exist in the game repository (the README links its "Generic engine" section instead), and the game has Strategy and Observer but no State pattern.
+- **Team modifications:**
+  - Andrea Torres: Specified the README sections and their sources, the MIT licence and its holders. Reviewed the plan before any writing and chose: document honestly that the API has no behavioural GoF pattern (they live in the game engine); verify the PGlite note on a temporary folder before writing it; the decorators (Caching(GetLeaderboard)) as the LSP example; and the Singleton row as the NestJS DI container's singleton scope, not the classic static Singleton.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -176,4 +191,5 @@ _To be completed before the final release._
   - 2026-11-29: in the levels branch the AI wrote the Swagger decorators together with the controller, so the OpenAPI checks (`test(api): check the levels openapi documentation`) were written afterwards and never seen failing, against the TDD rule. It reported the deviation itself.
   - 2026-11-29: the request to fix the flaky database test suggested a 30 s timeout, which that test already had. The AI checked the file before changing it, measured the test under the full suite and chose a limit with real headroom instead.
   - 2026-12-09: when the AI moved the tests of the API to the new test architecture it kept every existing test and added the new unit suites, so the same rules were tested up to four times (domain, use case, repository, HTTP) and the API ended with more tests than the game client: 429 runs. **Detected** by the team on reading the result, not by the AI. **Fixed** by removing what a lower level already stated, down to 307 runs, and by writing in `docs/TESTING.md` that each rule is stated once, at the lowest level that can prove it.
+  - 2026-12-11: a Node script that moved README sections searched for `\n## AOP\n` in a file with CRLF line endings, found nothing and wrote an empty README. The AI saw it on the next check, restored the file from its last commit (nothing was lost) and redid the move with a script that normalises line endings and aborts when a marker is missing or the result shrinks.
 - **Team reflection on the impact of AI on productivity and code quality:**
