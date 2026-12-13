@@ -10,7 +10,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams; README and licence |
+| Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams; README and licence; domain cleanup (no shared folder, numbered colours) |
 
 ## Usage Log
 
@@ -178,6 +178,21 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
 - **Team modifications:**
   - Andrea Torres: Specified the README sections and their sources, the MIT licence and its holders. Reviewed the plan before any writing and chose: document honestly that the API has no behavioural GoF pattern (they live in the game engine); verify the PGlite note on a temporary folder before writing it; the decorators (Caching(GetLeaderboard)) as the LSP example; and the Singleton row as the NestJS DI container's singleton scope, not the classic static Singleton.
 
+### Entry 010 — Domain cleanup: no shared folder and numbered colours
+
+- **Dates:** 2026-12-13 · **Authors:** Matias Leon · **Branches / PRs:** `refactor/domain-cleanup`
+- **Task:** Apply to the API two of the three domain rules set for both repositories: no `shared` folder in the domain, and colours named by number instead of by colour. The third, no `instanceof` on domain events, changes only UCAB-hexablock-game (its entry 021).
+- **Tool:** Claude Code — Claude Fable 5.2
+- **Prompts** (literal text in [`docs/ai-usage/prompts/matias-leon.md`](docs/ai-usage/prompts/matias-leon.md)):
+  - 2026-12-13: three changes for the game and this repository: remove `domain/shared`; colours as `color1`, `color2`... with the presentation mapping them to hex; and an alternative to `instanceof`, above all on the domain events, laid out before changing anything.
+  - 2026-12-13: commit and open the pull requests in both repositories.
+- **Result obtained:**
+  - `DomainError` at the root of the domain: it was the only file of `shared`, the four domain modules extend it and none owns it.
+  - `color1` to `color8` in the ten Hexa Sort level files, the tests, the README example and the copy of the game client's Pact contract, with the same mapping as the game. The backend stores the colours as opaque level data, so no production code changed. The AI warned that the levels already stored must be loaded again with `npm run db:levels -- --overwrite` and that the app and the API must go out together.
+  - The seven `instanceof` of the API are all on errors and were left: in a `catch` the value is `unknown`.
+  - Two commits, each with lint, typecheck, the 233 tests and the 77 e2e tests passing.
+- **Team modifications:** Matias Leon set the rules and accepted leaving the `instanceof` on errors as they are.
+
 ## Critical Evaluation
 
 _To be completed before the final release._
@@ -192,4 +207,5 @@ _To be completed before the final release._
   - 2026-11-29: the request to fix the flaky database test suggested a 30 s timeout, which that test already had. The AI checked the file before changing it, measured the test under the full suite and chose a limit with real headroom instead.
   - 2026-12-09: when the AI moved the tests of the API to the new test architecture it kept every existing test and added the new unit suites, so the same rules were tested up to four times (domain, use case, repository, HTTP) and the API ended with more tests than the game client: 429 runs. **Detected** by the team on reading the result, not by the AI. **Fixed** by removing what a lower level already stated, down to 307 runs, and by writing in `docs/TESTING.md` that each rule is stated once, at the lowest level that can prove it.
   - 2026-12-11: a Node script that moved README sections searched for `\n## AOP\n` in a file with CRLF line endings, found nothing and wrote an empty README. The AI saw it on the next check, restored the file from its last commit (nothing was lost) and redid the move with a script that normalises line endings and aborts when a marker is missing or the result shrinks.
+  - 2026-12-13: for the domain cleanup the AI read the two numbers of `git rev-list --left-right --count` the wrong way round, took the branch it was on for one ahead of `develop` and made the changes on a base that was behind it (29 commits in the API, 5 in the game). **Detected** by the AI before committing, when it listed the open pull requests and found none. **Fixed** by saving the finished state in a ref, moving it onto the current `develop` and running every check again there before building the commits.
 - **Team reflection on the impact of AI on productivity and code quality:**
