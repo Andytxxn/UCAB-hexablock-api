@@ -1,7 +1,7 @@
 # AI Usage Documentation
 
 **Repository:** UCAB-hexablock-api — HexaBlock Suite backend (REST API)
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-13
 
 This file is the curated record of how AI tools are used in this project.
 The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usage/prompts/`](docs/ai-usage/prompts/).
@@ -11,6 +11,7 @@ The raw, automatic prompt logs (one file per team member) live in [`docs/ai-usag
 | Tool | Version / Model | Role in the team workflow |
 | --- | --- | --- |
 | Claude Code (Anthropic) | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | Repository harness setup: git hooks, conventions check and CI pipeline, automatic AI prompt logging; first-approach design document; testing rules; requirements specification; implementation of the authentication, progress sync, leaderboard and level definitions modules (plans reviewed by the team, TDD); Render deployment; clean testing architecture (Testing API, Object Mother), rewrite of the test suite and Pact provider verification; Clean Architecture and class diagrams; README and licence; domain cleanup (no shared folder, numbered colours) |
+| Claude (claude.ai chat) (Anthropic) | Claude Opus 5.5 | Andrea Torres used it to plan the work, write the prompts for Claude Code and review the plans and pull requests before approving them. Those prompts are not logged automatically; they are summarised in the entries of the usage log |
 
 ## Usage Log
 
