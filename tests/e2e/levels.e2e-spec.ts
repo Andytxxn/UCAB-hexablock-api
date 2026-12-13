@@ -206,7 +206,7 @@ describe('Level endpoints (e2e)', () => {
     it('should_return_the_level_exactly_as_saved_when_it_exists', async () => {
       // Arrange
       const admin = await registerAdmin('ada');
-      const data = { board: { radius: 2 }, goals: 4, colors: ['red', 'blue'] };
+      const data = { board: { radius: 2 }, goals: 4, colors: ['color1', 'color6'] };
       await put(admin, 'hexa-sort', 3, { difficulty: 'medium', data });
 
       // Act

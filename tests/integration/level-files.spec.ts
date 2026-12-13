@@ -27,7 +27,7 @@ describe('Level files: reading the level folder', () => {
       number: 1,
       difficulty: 'easy',
       goals: 2,
-      colors: ['red', 'blue'],
+      colors: ['color1', 'color6'],
     });
 
     // Act
@@ -39,7 +39,7 @@ describe('Level files: reading the level folder', () => {
         gameId: 'hexa-sort',
         number: 1,
         difficulty: 'easy',
-        data: { goals: 2, colors: ['red', 'blue'] },
+        data: { goals: 2, colors: ['color1', 'color6'] },
       },
     ]);
   });

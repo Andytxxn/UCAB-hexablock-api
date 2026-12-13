@@ -115,7 +115,7 @@ describe('loading the official levels', () => {
       gameId: 'hexa-sort',
       number: 11,
       difficulty: 'hard',
-      data: { goals: 9, colors: ['red'] },
+      data: { goals: 9, colors: ['color1'] },
     });
 
     // Act
