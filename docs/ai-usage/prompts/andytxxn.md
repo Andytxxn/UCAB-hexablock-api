@@ -18,3 +18,16 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 > 5. En la tabla "Tools Used", agrega una fila: Claude (claude.ai chat), modelo Claude Opus 5.5. Rol: Andrea Torres lo usó para planificar el trabajo, escribir los prompts para Claude Code y revisar los planes y pull requests antes de aprobarlos. Esos prompts no se registran automáticamente; están resumidos en las entradas del registro.
 >
 > Haz commit con Conventional Commits y al terminar /open-pr.
+
+## 2026-12-13 18:05:16 UTC-04:00 · `docs/complete-ai-usage-evaluation` · session `53e8d9c2`
+
+> <pasted_content id="23e1">
+> Sí, aplica tu cambio en la reflexión. Además, en esta misma rama:
+> 1. Mueve la subsección "Known limitations" de AI_USAGE.md al README.md, como una sección "Known Limitations" antes de "Contributing", en inglés y con tono honesto, con cada limitación y su mejora propuesta:
+>    - La API acepta cualquier objeto JSON en el campo data de un nivel y no valida su forma por juego; hoy un nivel mal formado solo se rechaza en la app, al decodificarlo. Mejora: un validador por gameId en la API, que sería un Strategy (el único patrón de comportamiento que le falta a la API).
+>    - Los archivos de nivel están copiados en los dos repositorios. En ejecución la fuente es la API y la copia de la app es el respaldo sin conexión; un cambio en un nivel hay que hacerlo en los dos.
+>    - El plan gratuito de Render: la API se duerme tras 15 minutos sin uso y la base de datos gratuita vence a los 30 días.
+> 2. En AI_USAGE.md deja solo una línea que remita a esa sección del README.
+> 3. Hay dos registros de prompts míos: docs/ai-usage/prompts/andrea-torres.md y andytxxn.md. Revisa por qué se creó el segundo. Si es por el nombre de usuario, agrega al inicio de cada uno una línea que diga que los dos son de Andrea Torres y enlace al otro, sin mover su contenido.
+> Commits pequeños y push a esta rama.
+> </pasted_content id="23e1">
