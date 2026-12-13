@@ -10,7 +10,7 @@ describe('Level definition: the common part of a level and the section of its ga
       game: 'hexa-sort',
       number: 7,
       difficulty: 'hard',
-      data: { goals: 4, colors: ['red', 'blue'] },
+      data: { goals: 4, colors: ['color1', 'color6'] },
     });
 
     // Assert
@@ -19,7 +19,7 @@ describe('Level definition: the common part of a level and the section of its ga
       gameId: 'hexa-sort',
       number: 7,
       difficulty: 'hard',
-      data: { goals: 4, colors: ['red', 'blue'] },
+      data: { goals: 4, colors: ['color1', 'color6'] },
     });
   });
 

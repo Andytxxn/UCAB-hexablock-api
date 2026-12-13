@@ -654,7 +654,7 @@ an app update. Reading is public; saving needs the token of an **admin** (see
   "gameId": "hexa-sort",
   "number": 4,
   "difficulty": "medium",
-  "data": { "goals": 4, "colors": ["red", "blue", "green"] }
+  "data": { "goals": 4, "colors": ["color1", "color6", "color4"] }
 }
 ```
 

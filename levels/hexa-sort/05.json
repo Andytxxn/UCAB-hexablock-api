@@ -3,5 +3,5 @@
   "number": 5,
   "difficulty": "medium",
   "goals": 5,
-  "colors": ["red", "blue", "green", "yellow"]
+  "colors": ["color1", "color6", "color4", "color3"]
 }

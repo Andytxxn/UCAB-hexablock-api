@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error';
+import { DomainError } from '../domain-error';
 
 /** A leaderboard was asked for with a level or a limit it cannot have. */
 export class InvalidLeaderboardQueryError extends DomainError {

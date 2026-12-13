@@ -39,7 +39,7 @@ describe('Levels stored in the database', () => {
         { q: 0, r: 0 },
         { q: 1, r: -1 },
       ],
-      pieces: [{ cells: [{ q: 0, r: 0 }], color: 'red' }],
+      pieces: [{ cells: [{ q: 0, r: 0 }], color: 'color1' }],
       notes: null,
       rotatable: false,
     };

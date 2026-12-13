@@ -43,3 +43,15 @@ Raw, automatic log of every prompt sent to Claude Code in this repository
 ## 2026-12-09 (time not recorded) · `docs/testing-architecture` · session `aa4bf6de` (added by hand: session started outside the repository)
 
 > abre varios prs para que sean mas granulares, pero que se puedan mergear sin pblemas a develop uno por uno
+
+## 2026-12-13 14:37:19 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> Vamos a empezar una tarea de refactorizacion, que tenga los siguientes cambios:
+>
+> 1. Quitar la carpeta shared, no es buena practica tenerla en la capa de dominio, reubica clock y gameid si no puedes, dejalos en la raiz de la carpeta domain.
+> 2. Que la definicion de colores tanto en api como game no sean colores (red, yellow, green, etc..) sino numeros de colores como color1, color2, etc... para dejar el dominio mas limpio, y sea la capa de presentacion que mapee esos colores a los hex exactos (conseva los mismos colores que hoy se vne en la UI)
+> 3. Buscar una alternativa al uso de instance of, sobre todo en los eventos de dominio, ya que no es una buena practica (antes de realizar esta refactorizacion planteame como piensas hacerla)
+
+## 2026-12-13 15:16:23 UTC-04:00 · `refactor/domain-cleanup` · session `6bd07835`
+
+> haz los commits y abre los PR en ambos repos
