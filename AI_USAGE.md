@@ -208,12 +208,4 @@ Add a new entry only for a new theme. Keep each field short; the raw prompts are
   - 2026-12-11: a Node script that moved README sections searched for `\n## AOP\n` in a file with CRLF line endings, found nothing and wrote an empty README. The AI saw it on the next check, restored the file from its last commit (nothing was lost) and redid the move with a script that normalises line endings and aborts when a marker is missing or the result shrinks.
   - 2026-12-13: for the domain cleanup the AI read the two numbers of `git rev-list --left-right --count` the wrong way round, took the branch it was on for one ahead of `develop` and made the changes on a base that was behind it (29 commits in the API, 5 in the game). **Detected** by the AI before committing, when it listed the open pull requests and found none. **Fixed** by saving the finished state in a ref, moving it onto the current `develop` and running every check again there before building the commits.
 - **Team reflection on the impact of AI on productivity and code quality:** AI greatly sped up our implementation, our tests and our deployment. Reviewing and correcting its plans before approving them saved us from design errors. It also worked the other way: when our request for the diagrams called something a Strategy that was not one (`ScoreCriterion`), the AI pointed it out and we corrected it (Entry 008). The AI sometimes skipped TDD or produced more tests than we needed. It reported some of those cases itself; others we only found by reading its work. As a team we acted as the auditor of what the AI did. It was our builder, putting up our ideas; we were the architects and engineers who evaluated its performance and steered it in the right direction.
-
-### Known limitations
-
-- **The API does not validate the shape of a level's `data`.** It accepts any JSON object in that field and does
-  not check it against the game the level belongs to; today the app validates it when it decodes the level. As a
-  future improvement, the API could have one validator per `gameId`, which would be a Strategy.
-- **The level files are copied in both repositories** (`levels/` here, `assets/levels/` in `UCAB-hexablock-game`),
-  so a change has to be made in both. At run time the source is the API, and the app's copy is the offline
-  fallback.
+- **Known limitations:** see [Known Limitations](README.md#known-limitations) in the README.
